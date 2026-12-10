@@ -3,326 +3,1168 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HR Analytics Tableau Dashboard</title>
-  <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+  <title>HR Analytics Dashboard | Tableau Portfolio</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-alt: #263349;
-      --border: #334155;
+      --bg: #0b1624;
+      --bg-panel: #132438;
+      --bg-panel-alt: #192f48;
+      --border: #27405d;
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
+      --muted: #9fb3c8;
+      --gold: #f1ce63;
+      --accent: #4ea9ff;
+      --female: #c61daa;
+      --bar-ice: #a0cbe8;
+      --donut-core: #273b4e;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top left, #172b44 0%, var(--bg) 55%);
       color: var(--text);
-      line-height: 1.5;
       min-height: 100vh;
+      line-height: 1.4;
     }
 
-    .container {
-      max-width: 1200px;
+    .shell {
+      max-width: 1520px;
       margin: 0 auto;
-      padding: 2rem 1.25rem 3rem;
+      padding: 1.1rem 1.25rem 2.25rem;
     }
 
-    header {
+    /* Top bar */
+    .topbar {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 1rem;
-      margin-bottom: 1.75rem;
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+      padding: 0.85rem 1.1rem;
+      background: rgba(19, 36, 56, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      backdrop-filter: blur(8px);
     }
 
-    .title-group h1 {
-      font-size: 1.75rem;
+    .brand h1 {
+      font-size: 1.55rem;
       font-weight: 700;
       letter-spacing: -0.02em;
+      color: #ffffff;
     }
 
-    .title-group p {
+    .brand p {
+      font-size: 0.82rem;
       color: var(--muted);
-      margin-top: 0.35rem;
-      max-width: 700px;
-      font-size: 0.95rem;
+      margin-top: 0.15rem;
     }
 
-    .actions {
+    .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.6rem;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .tab-group {
+      display: inline-flex;
+      background: #0d1a2a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.2rem;
+      gap: 0.2rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.42rem 0.78rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-panel-alt);
+      color: var(--gold);
+      box-shadow: inset 0 0 0 1px rgba(241, 206, 99, 0.35);
+    }
+
+    /* Education multi-select dropdown */
+    .filter-dropdown {
+      position: relative;
+    }
+
+    .filter-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #0d1a2a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.48rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-trigger span.label {
+      color: var(--gold);
+    }
+
+    .filter-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      width: 230px;
+      background: #132438;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+      z-index: 40;
+      display: none;
+    }
+
+    .filter-menu.open { display: block; }
+
+    .filter-option {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.45rem;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+
+    .filter-option:hover { background: var(--bg-panel-alt); }
+
+    .filter-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0.35rem 0;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      padding: 0.55rem 0.95rem;
+      gap: 0.35rem;
+      background: #0d1a2a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.48rem 0.78rem;
       border-radius: 8px;
-      font-size: 0.875rem;
+      font-size: 0.82rem;
       font-weight: 600;
       text-decoration: none;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      transition: background 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     .btn:hover {
-      background: var(--surface-alt);
       border-color: var(--accent);
+      background: var(--bg-panel-alt);
     }
 
-    .btn-primary {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
+    .btn-gold {
+      border-color: rgba(241, 206, 99, 0.45);
+      color: var(--gold);
     }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 0.85rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1rem 1.1rem;
-    }
-
-    .kpi-label {
-      color: var(--muted);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .kpi-value {
-      font-size: 1.55rem;
-      font-weight: 700;
-      margin-top: 0.25rem;
-      color: var(--text);
-    }
-
-    .viewer-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      margin-bottom: 1.5rem;
-    }
-
-    .viewer-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .active-filters-bar {
+      display: none;
       flex-wrap: wrap;
+      align-items: center;
       gap: 0.5rem;
-      padding: 0.85rem 1.1rem;
-      border-bottom: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.45);
-    }
-
-    .viewer-header h2 {
-      font-size: 1rem;
-      font-weight: 600;
-    }
-
-    .badge {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-
-    .viewer-body {
-      padding: 1rem;
-      background: #0b1120;
-    }
-
-    tableau-viz {
-      width: 100%;
-      min-height: 760px;
-      display: block;
-    }
-
-    video {
-      width: 100%;
-      max-height: 680px;
+      margin-bottom: 0.9rem;
+      padding: 0.55rem 0.9rem;
+      background: rgba(78, 169, 255, 0.1);
+      border: 1px solid rgba(78, 169, 255, 0.35);
       border-radius: 8px;
-      background: #000;
-      display: block;
-    }
-
-    .insights-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1rem;
-    }
-
-    .insight-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.1rem;
-    }
-
-    .insight-card h3 {
-      font-size: 0.95rem;
-      margin-bottom: 0.4rem;
-      color: var(--accent);
-    }
-
-    .insight-card p {
-      font-size: 0.875rem;
-      color: var(--muted);
-    }
-
-    footer {
-      margin-top: 2rem;
-      text-align: center;
-      color: var(--muted);
       font-size: 0.82rem;
     }
 
-    footer a {
-      color: var(--accent);
-      text-decoration: none;
+    .active-filters-bar.visible { display: flex; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--bg-panel-alt);
+      border: 1px solid var(--border);
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      color: var(--text);
+      font-weight: 600;
     }
+
+    /* Dashboard grid */
+    .panel {
+      background: rgba(19, 36, 56, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.01em;
+    }
+
+    .panel-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .row-top {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(260px, 1.25fr);
+      gap: 0.9rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(110px, 1fr));
+      gap: 0.75rem;
+      align-items: center;
+      height: 100%;
+    }
+
+    .kpi-item {
+      background: rgba(13, 26, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 0.75rem;
+      text-align: center;
+    }
+
+    .kpi-name {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .kpi-num {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .row-mid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1.2fr);
+      gap: 0.9rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .row-bot {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+      gap: 0.9rem;
+    }
+
+    @media (max-width: 1180px) {
+      .row-top, .row-mid, .row-bot { grid-template-columns: 1fr; }
+      .kpi-strip { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+    }
+
+    /* Slider control */
+    .slider-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--text);
+      background: #0d1a2a;
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+    }
+
+    .slider-wrap strong { color: var(--gold); min-width: 14px; text-align: center; }
+
+    input[type="range"] {
+      accent-color: var(--gold);
+      width: 95px;
+      cursor: pointer;
+    }
+
+    /* SVG & chart utilities */
+    svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .clickable { cursor: pointer; transition: opacity 0.15s ease; }
+    .clickable:hover { opacity: 0.88; }
+    .dimmed { opacity: 0.28; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    /* Highlight table */
+    .matrix-wrap {
+      overflow-x: auto;
+    }
+
+    table.heatmap {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    table.heatmap th, table.heatmap td {
+      padding: 0.42rem 0.45rem;
+      border: 1px solid rgba(39, 64, 93, 0.75);
+      text-align: center;
+    }
+
+    table.heatmap th {
+      color: var(--gold);
+      font-weight: 700;
+      background: rgba(13, 26, 42, 0.7);
+    }
+
+    table.heatmap th.role-col, table.heatmap td.role-col {
+      text-align: left;
+      font-weight: 600;
+      color: var(--text);
+      background: rgba(13, 26, 42, 0.45);
+      white-space: nowrap;
+    }
+
+    table.heatmap td.total-cell, table.heatmap tr.total-row td {
+      font-weight: 700;
+      background: rgba(13, 26, 42, 0.75);
+      color: #ffffff;
+    }
+
+    /* Multi-donut grid */
+    .donut-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(110px, 1fr));
+      gap: 0.65rem;
+      align-items: center;
+      margin-top: 0.35rem;
+    }
+
+    @media (max-width: 720px) {
+      .donut-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+    }
+
+    .donut-card {
+      text-align: center;
+      padding: 0.35rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .donut-card:hover {
+      background: rgba(25, 47, 72, 0.55);
+      border-color: var(--border);
+    }
+
+    .donut-card.selected {
+      background: rgba(78, 169, 255, 0.12);
+      border-color: var(--accent);
+    }
+
+    .donut-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+    }
+
+    /* Video & files view */
+    .hidden { display: none !important; }
+
+    .video-box video {
+      width: 100%;
+      max-height: 680px;
+      border-radius: 10px;
+      background: #000;
+    }
+
+    .files-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .file-card {
+      background: rgba(13, 26, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .file-card h3 { font-size: 0.98rem; color: var(--gold); }
+    .file-card p { font-size: 0.84rem; color: var(--muted); }
+
+    /* Tooltip */
+    #tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(11, 22, 36, 0.96);
+      border: 1px solid var(--gold);
+      color: #ffffff;
+      padding: 0.45rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      display: none;
+      max-width: 240px;
+    }
+
+    footer {
+      margin-top: 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    footer a { color: var(--accent); text-decoration: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="title-group">
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
         <h1>HR Analytics Dashboard</h1>
-        <p>
-          Interactive Tableau workforce analytics examining headcount, employee attrition,
-          demographic distribution, and job satisfaction across 1,470 employee records.
-        </p>
+        <p>Interactive workforce &amp; attrition explorer powered by 1,470 HR records (click any chart to cross-filter)</p>
       </div>
-      <div class="actions">
-        <a class="btn btn-primary" href="https://github.com/sakshi-kurhade/hr-analytics-tableau-dashboard" target="_blank" rel="noopener">
-          View GitHub Repo
-        </a>
-        <a class="btn" href="./HR_Data_Tableau_Project.twb" download>
-          Download Workbook (.twb)
-        </a>
-        <a class="btn" href="./HR_Data_Tableau_Project.xlsx" download>
-          Download Dataset (.xlsx)
-        </a>
+      <div class="controls">
+        <div class="tab-group" role="tablist">
+          <button class="tab-btn active" data-tab="dashboard" type="button">Interactive Dashboard</button>
+          <button class="tab-btn" data-tab="video" type="button">Walkthrough Video</button>
+          <button class="tab-btn" data-tab="files" type="button">Workbook &amp; Data</button>
+        </div>
+
+        <div class="filter-dropdown" id="edu-dropdown">
+          <button class="filter-trigger" id="edu-trigger" type="button">
+            <span class="label">Education:</span>
+            <span id="edu-summary">All (5)</span>
+            <span>&#9662;</span>
+          </button>
+          <div class="filter-menu" id="edu-menu"></div>
+        </div>
+
+        <button class="btn btn-gold" id="reset-btn" type="button">Reset Filters</button>
       </div>
     </header>
 
-    <section class="kpi-grid" aria-label="Key Workforce Metrics">
-      <div class="kpi-card">
-        <div class="kpi-label">Total Employees</div>
-        <div class="kpi-value">1,470</div>
+    <div class="active-filters-bar" id="active-filters"></div>
+
+    <!-- TAB 1: Interactive Dashboard -->
+    <main id="tab-dashboard">
+      <section class="row-top">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Executive KPI Summary</span>
+            <span class="panel-sub" id="kpi-scope">Showing all 1,470 employees</span>
+          </div>
+          <div class="kpi-strip" id="kpi-strip"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Attrition by Gender</span>
+            <span class="panel-sub">Lollipop chart</span>
+          </div>
+          <div id="chart-gender"></div>
+        </div>
+      </section>
+
+      <section class="row-mid">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Department Wise Attrition</span>
+            <span class="panel-sub">Count &amp; % of Total</span>
+          </div>
+          <div id="chart-dept"></div>
+          <div class="legend" id="legend-dept"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">No. of Employee by Age Group</span>
+            <label class="slider-wrap">
+              <span>Bin Size:</span>
+              <input id="bin-slider" type="range" min="2" max="10" step="1" value="2" />
+              <strong id="bin-val">2</strong>
+            </label>
+          </div>
+          <div id="chart-age-hist"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Job Satisfaction Rating</span>
+            <span class="panel-sub">Employee count (1–4)</span>
+          </div>
+          <div class="matrix-wrap" id="chart-satisfaction"></div>
+        </div>
+      </section>
+
+      <section class="row-bot">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Education Field wise Attrition</span>
+            <span class="panel-sub">Sorted descending</span>
+          </div>
+          <div id="chart-edu-field"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Attrition Rate by Gender for Different Age Group</span>
+            <div class="legend" style="margin-top:0;">
+              <span class="legend-item" data-gender="Male"><span class="swatch" style="background:#4ea9ff"></span>Male</span>
+              <span class="legend-item" data-gender="Female"><span class="swatch" style="background:#c61daa"></span>Female</span>
+            </div>
+          </div>
+          <div class="donut-grid" id="chart-age-donuts"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: Video Walkthrough -->
+    <section id="tab-video" class="panel video-box hidden">
+      <div class="panel-head">
+        <span class="panel-title">Tableau Dashboard Walkthrough Recording</span>
+        <span class="panel-sub">Recording tableau project.mp4</span>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Active Employees</div>
-        <div class="kpi-value">1,233</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Attrition Count</div>
-        <div class="kpi-value">237</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Attrition Rate</div>
-        <div class="kpi-value">16.12%</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Average Age</div>
-        <div class="kpi-value">36.92</div>
-      </div>
+      <video controls playsinline preload="metadata">
+        <source src="./Recording%20tableau%20project.mp4" type="video/mp4" />
+        Your browser does not support HTML5 video.
+      </video>
     </section>
 
-    <section class="viewer-card">
-      <div class="viewer-header">
-        <h2>Dashboard Preview</h2>
-        <span class="badge" id="mode-badge">Video Walkthrough</span>
+    <!-- TAB 3: Workbook & Data -->
+    <section id="tab-files" class="panel hidden">
+      <div class="panel-head">
+        <span class="panel-title">Project Files &amp; Source Repository</span>
+        <span class="panel-sub">Download Tableau workbook &amp; Excel dataset</span>
       </div>
-      <div class="viewer-body" id="viewer-container">
-        <video controls playsinline preload="metadata">
-          <source src="./Recording%20tableau%20project.mp4" type="video/mp4" />
-          Your browser does not support HTML5 video.
-          <a href="./Recording%20tableau%20project.mp4">Download the dashboard walkthrough video</a>.
-        </video>
-      </div>
-    </section>
-
-    <section class="insights-grid" aria-label="Key Insights">
-      <div class="insight-card">
-        <h3>Career Stage Attrition</h3>
-        <p>
-          Employees aged <strong>25–34</strong> account for <strong>112</strong> of 237 departures
-          (<strong>47.26%</strong> of total attrition), followed by ages 35–44 (51) and Under 25 (38).
-        </p>
-      </div>
-      <div class="insight-card">
-        <h3>Department Breakdown</h3>
-        <p>
-          <strong>R&amp;D</strong> (133 departures) and <strong>Sales</strong> (92 departures)
-          account for the vast majority of turnover compared to <strong>HR</strong> (12).
-        </p>
-      </div>
-      <div class="insight-card">
-        <h3>Education &amp; Satisfaction</h3>
-        <p>
-          <strong>Life Sciences</strong> (89) and <strong>Medical</strong> (63) represent the largest
-          departure backgrounds, while most roles cluster at Job Satisfaction ratings 3 and 4.
-        </p>
+      <div class="files-grid">
+        <div class="file-card">
+          <div>
+            <h3>HR_Data_Tableau_Project.twb</h3>
+            <p>Original Tableau Desktop workbook containing all 7 worksheets and the HR analytics dashboards view.</p>
+          </div>
+          <a class="btn btn-gold" href="./HR_Data_Tableau_Project.twb" download>Download .twb</a>
+        </div>
+        <div class="file-card">
+          <div>
+            <h3>HR_Data_Tableau_Project.xlsx</h3>
+            <p>Source HR dataset with 1,470 employee rows and 39 attributes used across all dashboard visuals.</p>
+          </div>
+          <a class="btn btn-gold" href="./HR_Data_Tableau_Project.xlsx" download>Download .xlsx</a>
+        </div>
+        <div class="file-card">
+          <div>
+            <h3>GitHub Repository</h3>
+            <p>Full source, documentation, and commit history for this Tableau HR Analytics portfolio project.</p>
+          </div>
+          <a class="btn" href="https://github.com/sakshi-kurhade/hr-analytics-tableau-dashboard" target="_blank" rel="noopener">Open Repository</a>
+        </div>
       </div>
     </section>
 
     <footer>
-      Built with Tableau &bull; Hosted on GitHub Pages &bull;
-      <a href="https://github.com/sakshi-kurhade/hr-analytics-tableau-dashboard" target="_blank" rel="noopener">
-        sakshi-kurhade/hr-analytics-tableau-dashboard
-      </a>
+      HR Analytics Dashboard &bull; Interactive web version matching <code>HR_Data_Tableau_Project.twb</code> &bull;
+      <a href="https://github.com/sakshi-kurhade/hr-analytics-tableau-dashboard" target="_blank" rel="noopener">GitHub Repo</a>
     </footer>
   </div>
 
+  <div id="tooltip"></div>
+
+  <script id="hr-data" type="application/json">{"lookups":{"ed":["High School","Associates Degree","Bachelor's Degree","Master's Degree","Doctoral Degree"],"g":["Male","Female"],"d":["R&D","Sales","HR"],"ef":["Life Sciences","Medical","Marketing","Technical Degree","Other","Human Resources"],"jr":["Healthcare Representative","Human Resources","Laboratory Technician","Manager","Manufacturing Director","Research Director","Research Scientist","Sales Executive","Sales Representative"],"ab":["Under 25","25 - 34","35 - 44","45 - 54","Over 55"]},"records":[[1,1,1,0,7,4,41,2,1],[0,0,0,0,6,2,49,3,0],[1,0,0,4,2,3,37,2,1],[3,1,0,0,6,3,33,1,0],[0,0,0,1,2,2,27,1,0],[1,0,0,0,2,4,32,1,0],[2,1,0,1,2,1,59,4,0],[0,0,0,0,2,3,30,1,0],[2,0,0,0,4,3,38,2,0],[2,0,0,1,0,3,36,2,0],[2,0,0,1,2,2,35,2,0],[1,1,0,0,2,3,29,1,0],[0,0,0,0,6,3,31,1,0],[1,0,0,1,2,4,34,1,0],[2,0,0,0,2,3,28,1,1],[3,1,0,0,4,1,29,1,0],[1,0,0,0,6,2,32,1,0],[1,0,0,1,2,4,22,0,0],[3,1,1,0,3,4,53,3,0],[2,0,0,0,6,4,38,2,0],[1,1,0,4,4,3,24,0,0],[3,0,1,0,8,1,36,2,1],[3,1,0,0,5,2,34,1,0],[1,0,0,0,6,4,21,0,0],[0,0,0,1,6,1,34,1,1],[2,1,0,4,3,3,53,3,0],[0,1,0,0,6,1,32,1,1],[3,0,1,2,7,2,42,2,0],[3,1,0,1,0,4,44,2,0],[3,1,1,2,3,1,46,3,0],[2,0,0,1,2,4,33,1,0],[3,0,0,4,0,4,44,2,0],[1,0,0,1,2,3,30,1,0],[2,0,1,3,8,4,39,2,1],[2,0,0,1,6,4,24,0,1],[1,1,0,1,6,3,43,2,0],[1,0,1,2,8,3,50,3,1],[2,1,1,2,8,4,35,2,0],[3,1,0,0,6,1,36,2,0],[2,1,1,0,7,1,33,1,0],[1,0,0,4,2,4,35,2,0],[3,1,0,0,2,1,27,1,0],[2,0,0,0,2,3,26,1,1],[2,0,1,0,7,3,27,1,0],[1,1,0,1,2,4,30,1,0],[2,1,0,3,5,3,41,2,1],[3,0,1,2,7,3,34,1,0],[1,0,0,0,6,2,37,2,0],[3,0,1,2,7,4,46,3,0],[0,0,0,0,2,4,35,2,0],[1,0,0,0,2,3,48,3,1],[3,0,0,3,2,3,28,1,1],[4,1,1,2,7,1,44,2,0],[1,0,0,1,0,1,35,2,0],[2,1,1,2,7,4,26,1,0],[1,1,0,0,5,4,33,1,0],[4,0,1,0,7,1,35,2,0],[3,1,0,1,2,1,35,2,0],[3,0,0,0,2,4,31,1,0],[3,0,0,0,4,3,37,2,0],[2,0,0,1,4,4,32,1,0],[4,1,0,0,2,4,38,2,0],[1,1,0,1,5,3,50,3,0],[2,1,1,0,7,1,59,4,0],[2,1,0,3,0,3,36,2,0],[2,1,0,1,3,3,55,4,0],[2,0,0,0,4,2,36,2,0],[2,0,0,0,6,1,45,3,0],[2,0,0,1,6,1,35,2,0],[2,0,0,1,6,3,36,2,1],[0,1,1,0,7,3,59,4,0],[2,0,0,0,6,2,29,1,0],[3,0,0,1,6,2,31,1,0],[2,0,0,0,6,2,32,1,0],[2,1,0,0,2,4,36,2,0],[3,1,0,0,4,4,31,1,0],[3,0,1,2,7,1,35,2,0],[3,0,0,4,5,1,45,3,0],[3,0,0,1,5,3,37,2,0],[1,0,2,1,1,2,46,3,0],[0,0,0,0,2,4,30,1,0],[2,0,0,1,6,3,35,2,0],[1,0,1,0,7,4,55,4,0],[2,1,0,1,6,4,38,2,0],[1,0,0,1,4,2,34,1,0],[2,0,0,0,4,4,56,4,0],[0,0,1,3,8,1,23,0,0],[3,0,0,0,2,4,51,3,0],[2,0,0,0,0,4,30,1,0],[1,0,1,1,7,4,46,3,1],[3,0,0,0,0,2,40,2,0],[3,0,1,2,7,4,51,3,0],[1,1,1,1,7,2,30,1,0],[2,0,0,1,0,1,46,3,0],[3,0,1,1,7,3,32,1,0],[3,1,0,3,5,3,54,3,0],[1,1,1,4,7,3,24,0,0],[2,0,1,1,7,3,28,1,0],[3,0,1,1,7,3,58,4,0],[2,0,0,1,2,2,44,2,0],[3,0,2,5,1,1,37,2,1],[0,0,0,0,6,1,32,1,0],[2,1,0,0,2,4,20,0,1],[3,1,0,4,6,3,34,1,0],[1,0,0,0,0,4,37,2,0],[3,1,2,5,3,4,59,4,0],[2,1,0,0,5,2,50,3,0],[2,0,1,2,7,3,25,1,1],[0,0,0,1,6,4,25,1,0],[2,1,0,1,2,4,22,0,0],[3,1,0,1,0,1,51,3,0],[2,0,0,0,2,3,34,1,1],[2,1,2,5,3,4,54,3,0],[0,0,0,0,2,3,24,0,0],[3,1,0,0,6,2,34,1,0],[2,0,1,0,7,4,37,2,0],[2,1,0,1,3,1,34,1,0],[1,1,1,3,7,4,36,2,0],[1,1,0,0,2,4,36,2,0],[1,0,1,0,3,4,43,2,0],[2,0,0,0,6,3,30,1,0],[1,0,1,2,7,2,33,1,0],[3,1,0,0,6,2,56,4,1],[2,0,0,0,5,3,51,3,0],[3,0,1,0,7,3,31,1,1],[2,1,0,4,6,2,26,1,0],[3,1,0,1,0,4,58,4,1],[0,0,1,2,8,3,19,0,1],[0,0,0,3,2,4,22,0,0],[3,1,0,1,4,1,49,3,0],[2,1,0,1,6,3,43,2,0],[2,1,1,2,7,4,50,3,0],[2,1,1,0,7,3,31,1,1],[0,0,1,0,7,3,41,2,0],[0,1,2,0,1,3,26,1,0],[1,0,0,1,4,2,36,2,0],[3,0,0,0,4,4,51,3,1],[3,1,1,0,7,3,39,2,0],[2,0,1,0,7,3,25,1,0],[2,0,2,5,1,4,30,1,0],[2,1,0,1,2,1,32,1,1],[2,0,0,1,6,4,45,3,0],[4,1,0,3,6,3,38,2,0],[2,1,0,0,6,3,30,1,0],[1,0,1,1,7,4,32,1,0],[2,1,0,3,6,1,30,1,0],[0,0,0,1,2,4,30,1,0],[2,0,0,0,3,1,41,2,0],[3,0,0,0,2,1,41,2,0],[0,1,0,1,2,2,19,0,0],[2,1,0,1,6,2,40,2,0],[4,0,1,2,7,2,35,2,0],[1,0,1,2,8,3,53,3,0],[2,0,0,0,2,2,45,3,0],[2,1,1,2,7,4,32,1,0],[0,0,0,3,4,3,29,1,0],[3,0,0,1,4,3,51,3,0],[2,1,0,1,6,2,58,4,0],[3,0,1,2,7,4,40,2,0],[3,1,1,2,8,3,34,1,0],[0,0,0,1,6,4,22,0,0],[2,0,0,1,6,2,27,1,0],[2,0,0,1,6,4,28,1,0],[1,0,0,0,0,4,57,4,0],[2,0,0,1,6,3,27,1,0],[2,1,0,0,3,2,50,3,0],[2,0,0,0,6,3,41,2,0],[2,1,1,0,7,4,30,1,0],[3,1,1,0,7,4,38,2,0],[4,0,0,0,6,3,32,1,0],[2,0,0,3,6,2,27,1,0],[0,1,1,3,8,1,19,0,1],[1,0,0,1,2,2,36,2,0],[2,0,0,1,2,1,30,1,0],[1,1,1,0,7,1,45,3,0],[2,1,0,0,6,1,56,4,0],[2,0,0,0,6,4,33,1,0],[2,0,0,0,2,4,19,0,1],[1,1,1,2,7,1,46,3,0],[1,1,0,0,2,4,38,2,0],[0,1,0,1,6,4,31,1,0],[1,1,0,1,6,2,34,1,0],[1,1,1,2,8,2,41,2,1],[2,0,0,1,2,3,50,3,0],[1,1,0,1,4,1,53,3,0],[2,1,0,1,6,2,33,1,0],[0,1,0,1,3,3,40,2,0],[3,0,0,1,5,2,55,4,0],[0,0,0,0,4,3,34,1,0],[2,1,0,1,0,2,51,3,0],[3,0,0,0,3,3,52,3,0],[2,1,0,1,6,2,27,1,0],[1,0,0,0,4,3,35,2,1],[2,0,0,1,6,4,43,2,0],[1,0,0,1,3,4,45,3,0],[2,0,0,0,6,1,37,2,0],[2,1,0,1,2,2,35,2,0],[1,1,0,1,4,3,42,2,0],[3,0,0,0,4,3,38,2,0],[2,0,0,3,4,4,38,2,0],[0,0,0,3,4,1,27,1,0],[3,0,0,0,4,4,49,3,0],[3,0,0,1,6,3,34,1,0],[1,0,0,1,2,4,40,2,0],[0,0,0,1,0,1,38,2,1],[2,1,1,2,7,4,29,1,1],[2,0,0,0,6,2,22,0,0],[0,1,0,1,2,4,36,2,0],[4,0,0,0,0,4,40,2,0],[3,0,0,1,0,1,46,3,0],[3,0,1,1,7,4,32,1,1],[0,0,0,0,4,3,30,1,0],[2,1,1,0,7,3,27,1,0],[3,0,0,0,5,2,51,3,0],[2,1,0,3,6,1,30,1,1],[2,1,1,0,3,4,41,2,0],[3,1,1,2,7,1,30,1,1],[2,0,0,3,6,3,29,1,1],[2,1,1,1,7,4,45,3,0],[2,1,1,2,7,1,54,3,0],[1,0,0,0,2,2,36,2,0],[3,1,0,1,6,2,33,1,0],[2,0,0,4,5,4,37,2,0],[2,0,1,0,7,3,38,2,0],[3,0,0,1,4,3,31,1,0],[2,0,0,0,6,4,59,4,0],[3,0,1,2,8,4,37,2,0],[0,1,1,1,7,4,29,1,0],[2,1,1,2,7,3,35,2,0],[0,0,0,1,6,4,29,1,1],[2,1,0,0,2,4,52,3,0],[1,0,0,3,3,4,42,2,0],[1,0,2,1,1,3,59,4,0],[3,1,1,1,3,4,50,3,0],[2,0,0,1,2,4,33,1,1],[2,1,1,2,3,4,43,2,0],[1,1,0,0,2,1,33,1,1],[3,0,1,0,3,3,52,3,0],[1,1,1,0,8,2,32,1,0],[2,0,0,0,2,3,32,1,1],[3,1,0,1,2,3,39,2,0],[3,0,1,2,7,4,32,1,0],[1,0,0,0,6,1,41,2,0],[1,0,0,3,6,4,40,2,0],[2,0,0,4,3,4,45,3,0],[3,0,0,1,5,3,31,1,0],[3,1,0,0,6,4,33,1,0],[3,0,0,0,4,1,34,1,0],[1,1,0,1,6,1,37,2,0],[3,0,0,0,4,3,45,3,0],[2,0,0,1,4,3,37,2,1],[3,1,0,3,0,3,39,2,0],[2,0,0,0,6,4,29,1,0],[1,1,0,0,6,1,42,2,0],[1,0,1,2,7,4,29,1,0],[2,1,0,0,4,3,25,1,0],[2,1,0,1,2,1,42,2,0],[1,0,0,1,5,3,40,2,0],[2,0,0,0,6,4,51,3,0],[1,0,0,1,2,2,31,1,1],[2,0,0,0,2,2,32,1,0],[1,0,1,0,7,4,38,2,0],[0,0,0,3,2,1,32,1,0],[2,1,1,3,3,2,46,3,0],[3,0,0,0,2,3,28,1,1],[2,0,1,1,7,2,29,1,0],[2,0,0,1,0,4,31,1,0],[1,0,0,0,0,1,25,1,0],[1,0,0,1,0,4,45,3,0],[2,0,0,0,2,4,36,2,0],[2,0,0,1,3,1,55,4,0],[3,0,0,0,3,2,47,3,1],[2,0,0,1,6,4,28,1,0],[3,0,1,1,7,4,37,2,0],[1,0,0,1,6,3,21,0,0],[3,1,0,1,5,4,37,2,0],[2,1,0,0,3,2,35,2,0],[1,1,1,1,7,1,38,2,0],[2,1,0,0,4,2,26,1,0],[0,0,0,0,5,2,50,3,0],[3,0,0,1,5,3,53,3,0],[0,0,1,0,7,3,42,2,0],[1,0,1,0,7,4,29,1,0],[1,0,0,3,2,4,55,4,0],[1,0,0,1,0,1,26,1,0],[2,1,0,0,6,4,37,2,0],[2,0,0,0,2,3,44,2,1],[3,0,0,0,0,4,38,2,0],[3,0,0,1,2,2,26,1,1],[1,1,0,0,6,4,28,1,0],[3,1,0,0,5,1,49,3,0],[2,0,0,3,6,2,36,2,0],[2,1,1,2,8,2,31,1,0],[3,0,1,2,7,4,26,1,1],[2,0,0,1,6,4,37,2,0],[2,1,1,2,7,2,42,2,0],[2,0,0,0,2,3,18,0,1],[2,0,1,2,7,2,35,2,0],[3,0,0,0,2,4,36,2,0],[2,0,0,1,4,2,51,3,0],[3,0,1,0,3,2,41,2,0],[2,1,1,1,8,3,18,0,0],[1,0,0,1,0,1,28,1,0],[2,0,1,3,7,4,31,1,0],[2,0,0,1,0,4,39,2,0],[3,1,0,0,2,2,36,2,0],[2,0,1,0,7,3,32,1,0],[1,1,0,0,5,2,38,2,0],[3,0,0,0,0,3,58,4,0],[3,0,0,3,6,4,31,1,0],[2,0,2,5,1,1,31,1,0],[2,0,0,0,2,1,45,3,0],[3,0,0,0,6,4,31,1,0],[3,1,0,0,3,2,33,1,0],[0,0,0,1,3,1,39,2,0],[3,1,0,0,2,4,43,2,0],[1,1,0,3,0,3,49,3,0],[3,0,0,1,6,2,52,3,1],[2,1,0,0,6,2,27,1,0],[1,1,1,3,7,2,32,1,0],[2,0,1,0,7,3,27,1,0],[2,0,1,2,7,4,31,1,0],[3,1,0,1,6,4,32,1,0],[3,0,0,1,6,4,28,1,1],[1,1,0,1,6,4,30,1,0],[1,1,0,0,4,3,31,1,0],[1,0,0,1,3,4,39,2,0],[1,1,1,1,7,3,39,2,1],[2,0,1,2,7,4,33,1,0],[4,0,0,0,5,3,47,3,0],[3,1,0,0,2,3,43,2,0],[0,0,1,2,7,2,27,1,0],[3,1,0,0,6,3,54,3,0],[2,1,0,0,0,1,43,2,0],[3,0,0,4,6,4,45,3,0],[1,0,1,1,7,4,40,2,0],[3,0,0,4,2,1,29,1,1],[4,0,0,4,2,4,29,1,0],[2,1,1,2,7,3,30,1,0],[3,1,1,2,7,2,27,1,0],[1,0,0,1,4,4,37,2,0],[1,0,0,0,5,4,38,2,0],[3,1,0,1,4,4,31,1,0],[0,1,1,2,7,2,29,1,0],[3,0,0,3,4,2,35,2,0],[0,0,0,0,6,4,23,0,0],[2,0,0,1,4,2,41,2,0],[0,0,1,1,8,3,47,3,0],[4,1,0,0,5,4,42,2,0],[2,0,1,0,7,3,29,1,0],[0,0,2,3,1,3,42,2,0],[2,1,0,1,2,2,32,1,0],[0,1,1,1,3,3,48,3,0],[2,0,0,1,6,1,37,2,0],[1,1,1,3,7,3,30,1,0],[2,0,1,0,7,3,26,1,0],[3,0,0,4,0,4,42,2,0],[0,1,1,3,8,2,21,0,1],[4,1,1,1,7,4,36,2,0],[3,0,1,1,7,4,36,2,0],[3,0,0,1,0,3,57,4,0],[3,1,0,0,2,3,40,2,0],[1,0,1,1,8,4,21,0,0],[2,1,1,2,8,3,33,1,1],[2,1,0,1,2,1,37,2,0],[3,1,0,1,4,3,46,3,0],[2,0,1,2,7,2,41,2,1],[2,0,0,3,0,4,50,3,0],[1,0,1,2,7,3,40,2,1],[3,0,0,0,6,2,31,1,0],[2,1,1,0,8,2,21,0,1],[2,0,0,0,6,4,29,1,0],[3,0,0,0,0,2,35,2,0],[1,0,0,1,2,2,27,1,0],[3,0,1,0,7,4,28,1,0],[2,0,0,4,0,3,49,3,0],[1,1,1,0,7,4,51,3,0],[2,1,0,0,6,3,36,2,0],[2,0,1,2,7,4,34,1,1],[2,1,0,0,3,4,55,4,0],[3,1,1,2,7,3,24,0,0],[0,0,1,3,8,2,30,1,0],[0,0,0,3,6,1,26,1,1],[2,1,0,1,6,2,22,0,0],[1,0,1,1,7,3,36,2,0],[2,0,0,3,6,4,30,1,1],[2,1,0,0,2,1,37,2,0],[1,1,1,2,7,2,40,2,0],[3,1,0,0,2,1,42,2,0],[3,0,0,0,4,2,37,2,0],[2,0,0,0,5,2,43,2,0],[2,1,0,1,2,3,40,2,0],[1,0,0,1,5,1,54,3,0],[3,1,1,2,7,3,34,1,0],[1,1,0,1,4,1,31,1,0],[2,0,0,1,2,4,43,2,0],[3,1,0,4,0,3,43,2,0],[1,1,1,0,7,4,25,1,0],[4,1,0,1,6,3,37,2,0],[1,0,0,0,2,1,31,1,0],[0,0,0,0,3,3,39,2,0],[2,1,1,0,7,1,56,4,0],[2,1,1,3,7,3,30,1,0],[2,0,1,2,7,1,41,2,0],[1,0,0,1,2,1,28,1,0],[2,0,0,1,2,1,25,1,1],[2,0,0,1,4,3,52,3,0],[1,0,0,0,6,4,45,3,0],[1,1,0,0,3,4,52,3,0],[1,1,0,0,6,3,42,2,0],[2,1,0,0,4,4,30,1,0],[2,1,0,0,3,1,60,4,0],[2,1,0,1,4,3,46,3,0],[3,1,0,3,0,4,42,2,0],[0,1,1,3,8,2,24,0,1],[1,1,1,2,8,3,34,1,1],[1,0,0,0,2,4,38,2,0],[3,1,1,0,3,3,40,2,0],[2,1,0,0,6,4,26,1,0],[2,0,0,0,2,4,30,1,0],[3,0,0,1,5,3,29,1,0],[4,1,0,3,6,2,29,1,1],[1,0,2,3,1,4,19,0,1],[3,1,1,4,7,1,30,1,0],[2,0,1,2,3,4,57,4,0],[3,0,0,0,3,3,50,3,0],[2,1,0,1,2,4,30,1,0],[2,1,1,2,7,1,60,4,0],[1,1,0,1,4,4,47,3,0],[2,0,0,0,5,3,46,3,0],[2,0,0,0,2,3,35,2,0],[3,1,0,0,2,3,54,3,0],[3,0,0,0,6,3,34,1,0],[2,1,1,2,7,4,46,3,0],[0,0,0,0,4,2,31,1,0],[0,0,0,1,3,3,33,1,1],[0,0,0,1,2,4,33,1,1],[0,0,1,2,8,2,30,1,0],[2,0,0,0,0,3,35,2,0],[2,0,0,0,0,3,31,1,1],[2,1,2,5,1,1,34,1,1],[1,0,0,4,2,3,42,2,0],[3,0,1,1,7,4,36,2,0],[0,0,0,3,2,3,22,0,1],[4,1,1,2,7,4,48,3,0],[4,1,1,0,3,2,55,4,0],[1,0,1,0,7,4,41,2,0],[2,0,1,2,7,3,35,2,0],[2,1,0,0,4,3,40,2,0],[0,1,0,0,2,3,39,2,0],[0,0,1,0,7,4,31,1,0],[2,0,0,1,4,1,42,2,0],[2,0,1,4,7,2,45,3,0],[3,1,2,0,1,3,26,1,1],[2,0,0,3,4,4,29,1,0],[4,1,0,1,5,3,33,1,0],[2,0,1,0,3,4,31,1,0],[2,0,1,2,8,2,18,0,1],[2,0,1,4,7,1,40,2,0],[3,1,0,4,0,3,41,2,0],[1,0,1,1,7,3,26,1,0],[2,1,1,1,7,3,35,2,0],[3,0,1,0,7,4,34,1,0],[2,0,0,3,2,4,26,1,1],[2,1,0,3,4,4,37,2,0],[0,1,0,1,0,3,46,3,0],[4,1,1,0,3,1,41,2,0],[3,0,1,1,7,2,37,2,0],[1,0,0,3,6,1,52,3,0],[3,0,1,4,7,3,32,1,1],[2,0,1,1,8,4,24,0,0],[2,1,0,1,0,3,38,2,0],[3,1,0,0,4,2,37,2,0],[3,0,0,0,5,3,49,3,0],[2,0,0,1,6,4,24,0,0],[1,0,1,2,7,2,26,1,0],[1,0,0,4,2,2,24,0,0],[2,0,2,1,3,2,50,3,0],[0,0,1,1,8,3,25,1,0],[2,1,0,0,2,3,24,0,1],[3,0,1,0,8,1,30,1,1],[1,0,0,0,6,4,34,1,0],[3,0,1,1,7,1,31,1,1],[1,0,0,4,2,4,35,2,0],[3,0,1,1,7,4,31,1,0],[3,1,0,1,6,3,27,1,0],[2,0,1,2,7,3,37,2,0],[2,1,0,0,6,2,20,0,0],[3,1,0,0,0,4,42,2,0],[3,0,0,4,5,4,43,2,0],[0,1,0,0,6,1,38,2,0],[4,0,0,1,2,3,43,2,0],[3,1,0,0,3,1,48,3,0],[3,1,2,0,1,3,44,2,0],[2,1,1,3,8,3,34,1,0],[0,0,1,2,8,1,27,1,1],[0,0,1,3,8,3,21,0,0],[3,0,0,4,3,4,44,2,0],[0,0,0,1,6,3,22,0,0],[3,0,1,2,7,3,33,1,0],[3,1,0,0,6,4,32,1,0],[2,1,0,1,6,3,30,1,0],[0,1,1,1,7,1,53,3,0],[4,0,0,0,6,4,34,1,0],[3,1,1,0,7,1,45,3,1],[2,1,0,0,2,4,26,1,0],[2,0,0,4,4,3,37,2,0],[1,1,1,1,7,3,29,1,0],[3,0,0,0,6,4,35,2,0],[2,0,0,0,0,4,33,1,0],[3,0,2,1,1,2,54,3,0],[1,0,0,1,4,2,36,2,0],[3,0,0,1,6,4,27,1,0],[0,0,0,1,6,3,20,0,1],[2,0,0,0,6,1,33,1,1],[2,0,0,0,2,3,35,2,0],[2,0,0,1,6,1,23,0,0],[2,0,1,0,7,2,25,1,0],[3,1,1,2,7,4,38,2,0],[3,0,0,0,6,4,29,1,0],[0,0,1,2,7,2,48,3,0],[0,1,1,1,7,4,27,1,0],[1,0,0,0,6,4,37,2,0],[0,0,0,1,2,3,50,3,0],[2,1,0,1,0,2,34,1,0],[1,1,1,0,7,3,24,0,1],[3,1,0,3,0,3,39,2,0],[2,0,1,2,7,4,32,1,0],[1,0,1,3,7,3,50,3,1],[3,1,0,0,0,4,38,2,0],[1,1,0,0,4,1,27,1,0],[1,1,0,0,5,4,32,1,0],[3,0,1,2,7,1,47,3,0],[3,0,1,0,7,1,40,2,0],[2,0,0,0,5,3,53,3,0],[3,0,2,5,3,4,41,2,0],[3,0,1,2,7,1,60,4,0],[1,0,0,0,4,1,27,1,0],[2,0,2,5,3,3,41,2,0],[3,0,1,2,8,2,50,3,0],[1,1,0,0,6,2,28,1,1],[2,1,0,0,5,1,36,2,0],[2,1,0,0,4,3,38,2,0],[2,0,0,1,2,3,44,2,0],[2,1,1,1,7,3,47,3,0],[4,0,1,2,7,4,30,1,0],[2,0,1,0,8,3,29,1,0],[2,0,0,1,6,3,42,2,1],[2,0,1,0,7,4,43,2,0],[1,1,0,1,0,3,34,1,0],[0,0,0,1,2,1,23,0,0],[2,1,2,5,1,2,39,2,0],[2,0,0,1,0,4,56,4,0],[0,1,0,1,6,4,40,2,0],[2,1,0,1,0,1,27,1,0],[2,0,1,2,8,2,29,1,0],[2,0,0,0,2,4,53,3,0],[3,1,0,0,0,1,35,2,0],[3,0,0,0,2,4,32,1,0],[4,0,0,1,6,3,38,2,0],[4,1,0,0,4,1,34,1,0],[3,0,1,2,3,1,52,3,0],[3,0,0,4,6,4,33,1,1],[0,1,1,1,7,4,25,1,0],[1,0,1,3,8,3,45,3,0],[0,0,0,1,6,3,23,0,0],[1,1,1,0,7,3,47,3,1],[2,0,1,4,7,4,34,1,0],[2,0,0,1,3,1,55,4,1],[3,0,1,0,7,1,36,2,0],[3,0,0,1,6,4,52,3,0],[1,1,0,0,2,4,26,1,0],[2,1,0,1,0,3,29,1,0],[2,0,1,3,7,1,26,1,1],[3,1,0,0,6,4,34,1,0],[3,1,0,1,4,1,54,3,0],[0,0,1,2,7,4,27,1,0],[0,1,0,0,6,1,37,2,0],[3,1,0,0,4,1,38,2,0],[3,1,0,1,6,1,34,1,0],[3,1,1,0,8,4,35,2,0],[2,0,0,0,2,3,30,1,0],[1,1,0,1,0,2,40,2,0],[1,1,1,0,7,1,34,1,0],[2,0,0,0,3,4,42,2,0],[2,0,0,0,2,1,23,0,1],[2,0,0,0,2,2,24,0,0],[3,1,0,0,2,3,52,3,0],[2,0,0,1,5,3,50,3,0],[1,1,0,0,2,1,29,1,1],[2,0,0,1,5,3,33,1,0],[2,1,1,2,7,1,33,1,1],[1,1,0,4,3,4,47,3,0],[2,1,0,4,4,2,36,2,0],[1,0,0,0,6,3,29,1,0],[3,0,0,0,5,2,58,4,1],[3,1,0,0,6,3,35,2,0],[1,1,0,0,4,4,42,2,0],[3,0,0,1,6,3,28,1,1],[2,0,2,5,1,2,36,2,0],[2,1,0,0,4,3,32,1,0],[3,0,0,1,2,3,40,2,0],[2,1,0,1,4,4,30,1,0],[2,1,0,0,6,3,45,3,0],[2,0,0,0,4,2,42,2,0],[2,0,0,0,0,1,38,2,0],[3,1,0,0,6,4,34,1,0],[2,1,1,2,7,4,49,3,1],[0,0,1,1,7,4,55,4,1],[1,0,0,0,5,1,43,2,0],[0,0,0,3,5,4,27,1,0],[2,0,0,4,4,3,35,2,0],[3,1,1,2,7,2,28,1,0],[1,0,2,5,1,4,34,1,0],[1,1,0,1,6,3,26,1,1],[2,0,0,1,6,4,27,1,0],[3,1,1,2,3,3,51,3,0],[2,0,0,1,0,2,44,2,0],[0,0,0,1,6,1,25,1,0],[2,0,1,1,7,1,33,1,0],[0,1,0,1,6,1,35,2,0],[1,0,1,0,7,4,36,2,0],[3,0,1,0,7,4,32,1,0],[3,0,0,0,6,4,30,1,0],[1,1,1,2,7,4,53,3,0],[2,0,1,2,7,1,45,3,0],[1,1,0,1,6,3,32,1,0],[3,1,0,1,4,4,52,3,0],[3,0,1,2,7,3,37,2,0],[1,0,2,1,1,4,28,1,0],[1,0,0,0,4,4,22,0,0],[3,0,0,0,2,4,44,2,0],[0,0,0,1,6,4,42,2,0],[2,0,2,0,1,1,36,2,0],[0,0,1,4,7,1,25,1,0],[2,1,0,0,4,3,35,2,0],[3,1,0,0,6,2,35,2,1],[2,0,0,0,2,4,32,1,0],[0,0,1,2,7,1,25,1,0],[2,1,0,3,6,1,49,3,0],[0,0,0,0,2,4,24,0,0],[1,0,1,0,7,2,32,1,0],[2,0,1,2,8,2,38,2,0],[2,1,0,0,2,4,42,2,0],[3,0,0,0,6,4,31,1,0],[2,1,1,1,8,3,29,1,1],[2,0,1,2,7,4,53,3,0],[2,0,0,3,4,2,35,2,0],[1,1,1,1,8,4,37,2,0],[3,1,0,0,5,4,53,3,0],[2,1,0,0,0,4,43,2,0],[1,1,1,2,7,4,47,3,0],[1,0,1,1,7,2,37,2,0],[3,0,0,0,3,1,50,3,0],[2,1,2,0,1,4,39,2,0],[1,0,2,5,1,2,33,1,0],[3,0,0,0,2,4,32,1,1],[0,1,0,1,2,4,29,1,0],[1,0,0,0,6,1,44,2,0],[3,0,1,1,7,4,28,1,0],[0,0,0,0,2,4,58,4,1],[2,1,0,0,4,2,43,2,0],[2,1,1,1,8,3,20,0,1],[0,1,0,4,6,4,21,0,1],[0,0,0,0,0,4,36,2,0],[3,1,1,0,8,4,47,3,0],[0,1,0,0,4,3,22,0,1],[3,1,0,0,2,4,41,2,1],[2,1,0,1,6,3,28,1,0],[2,0,0,1,2,1,39,2,1],[2,1,0,0,6,3,27,1,0],[2,0,0,0,2,2,34,1,0],[1,1,1,1,7,3,42,2,0],[3,0,0,4,6,1,33,1,0],[2,1,0,3,0,2,58,4,0],[3,0,1,0,8,3,31,1,0],[0,1,0,0,0,4,35,2,0],[1,1,0,4,2,2,49,3,0],[3,0,0,1,6,3,48,3,0],[1,1,1,2,7,3,31,1,0],[3,0,0,4,6,4,36,2,0],[2,1,0,3,5,1,38,2,0],[2,1,0,0,2,2,32,1,0],[1,0,1,2,8,2,25,1,1],[3,0,1,2,7,2,40,2,0],[2,0,1,1,7,1,26,1,0],[2,0,0,1,2,1,41,2,0],[3,0,0,1,2,3,36,2,0],[2,0,1,4,8,2,19,0,1],[2,0,0,3,2,1,20,0,1],[2,1,0,1,0,4,31,1,0],[3,0,0,1,6,2,40,2,0],[3,1,0,1,4,1,32,1,0],[0,0,1,0,7,4,36,2,1],[2,1,0,0,0,4,33,1,0],[3,0,1,0,7,3,37,2,1],[1,0,0,0,2,2,45,3,0],[2,1,1,3,8,4,29,1,0],[2,1,1,1,7,3,35,2,0],[1,0,0,0,3,4,52,3,0],[2,0,0,3,6,3,58,4,1],[1,0,1,1,3,3,53,3,0],[1,0,1,4,7,3,30,1,0],[2,1,1,3,7,4,38,2,0],[3,0,1,0,7,4,35,2,0],[4,0,1,0,7,3,39,2,0],[2,1,1,0,7,2,40,2,1],[3,0,0,1,4,3,47,3,0],[3,0,1,3,7,4,36,2,0],[1,0,0,1,6,1,31,1,1],[2,0,1,0,3,3,33,1,0],[2,1,0,0,6,1,29,1,1],[0,1,0,0,6,4,33,1,0],[3,1,0,1,2,4,45,3,0],[1,0,0,1,5,4,50,3,0],[3,1,0,4,0,2,33,1,0],[2,0,0,1,5,3,41,2,0],[3,1,0,3,2,2,27,1,0],[1,0,0,0,2,1,45,3,0],[1,1,1,0,7,4,47,3,0],[2,1,0,0,6,3,30,1,1],[2,0,0,0,4,3,50,3,0],[0,0,0,1,6,3,38,2,0],[1,0,0,1,4,3,46,3,0],[0,1,0,1,4,3,24,0,0],[3,0,0,4,2,2,35,2,1],[0,1,0,0,4,1,31,1,0],[1,0,0,0,6,4,18,0,0],[2,1,0,3,4,3,54,3,0],[3,1,0,1,0,3,35,2,0],[1,1,0,0,5,1,30,1,0],[2,1,0,1,6,1,20,0,1],[2,1,0,1,2,2,30,1,1],[1,0,0,1,4,4,26,1,0],[0,0,0,0,2,1,22,0,0],[2,0,0,0,0,3,48,3,0],[3,0,0,0,0,3,48,3,0],[1,1,0,1,4,3,41,2,0],[0,1,0,0,4,4,39,2,0],[3,1,0,0,4,4,27,1,0],[2,0,0,4,2,4,35,2,0],[1,0,1,2,3,3,42,2,0],[2,0,0,0,2,4,50,3,0],[2,1,0,0,4,4,59,4,0],[1,1,0,1,0,2,37,2,1],[3,0,0,1,0,2,55,4,0],[0,1,0,0,5,3,41,2,0],[3,0,1,0,7,4,38,2,0],[1,0,1,1,7,1,26,1,1],[0,1,1,2,3,4,52,3,1],[2,1,1,1,7,4,44,2,0],[2,1,1,0,7,3,50,3,0],[3,1,0,0,2,1,36,2,1],[2,1,0,1,4,1,39,2,0],[0,1,1,0,8,4,33,1,0],[1,1,1,0,3,4,45,3,0],[3,1,0,1,2,3,32,1,0],[3,0,1,2,7,4,34,1,0],[1,0,1,3,3,4,59,4,0],[3,0,2,1,1,2,45,3,0],[2,1,1,2,7,2,53,3,0],[2,0,0,4,2,3,36,2,1],[2,0,0,0,6,1,26,1,1],[3,1,1,0,8,3,34,1,0],[0,0,1,1,8,2,28,1,0],[3,0,0,4,6,3,38,2,0],[3,0,0,1,5,3,50,3,0],[2,1,0,4,0,2,37,2,0],[2,0,1,2,7,1,40,2,0],[0,1,0,1,6,3,26,1,0],[3,0,0,1,5,4,46,3,0],[3,1,1,0,7,3,54,3,0],[2,1,0,1,6,3,56,4,0],[4,1,0,1,4,4,36,2,0],[0,0,0,1,3,1,55,4,0],[2,0,1,1,7,4,43,2,0],[2,1,1,2,8,4,20,0,1],[2,1,0,0,2,1,21,0,1],[3,1,0,0,6,1,46,3,0],[3,0,0,0,6,3,51,3,1],[1,0,0,3,0,1,28,1,1],[1,0,0,1,2,1,26,1,0],[2,0,0,4,4,1,30,1,0],[1,1,0,3,6,3,41,2,0],[0,1,0,0,0,3,38,2,0],[3,0,0,3,0,4,40,2,0],[4,0,0,0,2,3,27,1,0],[0,0,0,0,4,2,55,4,0],[2,1,0,4,6,3,28,1,0],[1,0,2,1,1,1,44,2,1],[2,0,0,0,0,4,33,1,0],[2,0,1,3,7,1,35,2,1],[3,1,0,1,6,3,33,1,1],[1,0,0,0,2,3,28,1,0],[0,0,0,0,0,4,34,1,0],[3,1,1,0,7,4,37,2,0],[0,0,0,3,2,4,25,1,1],[2,0,0,1,2,3,26,1,1],[2,0,0,1,6,2,33,1,1],[1,0,0,1,3,1,42,2,0],[2,0,0,1,2,2,28,1,1],[3,0,1,4,7,3,50,3,1],[2,1,1,0,7,2,33,1,0],[3,0,0,0,6,4,34,1,0],[3,0,0,1,3,4,48,3,0],[3,1,1,0,7,3,45,3,0],[3,0,0,0,0,2,52,3,0],[3,0,1,2,7,3,38,2,0],[3,1,0,0,6,4,29,1,0],[2,1,0,1,4,2,28,1,0],[0,0,1,2,3,3,46,3,0],[1,0,1,2,7,2,38,2,0],[2,1,0,0,4,1,43,2,0],[2,0,0,0,0,4,39,2,1],[2,0,0,1,5,3,40,2,0],[0,1,0,3,6,2,21,0,0],[2,0,0,0,2,2,39,2,0],[3,0,0,0,4,4,36,2,0],[2,0,1,0,8,4,31,1,0],[0,0,0,0,6,2,28,1,0],[1,0,1,2,7,4,35,2,0],[3,0,1,3,7,2,49,3,0],[1,0,0,0,4,3,34,1,0],[2,1,0,0,6,2,29,1,0],[2,0,0,1,2,4,42,2,0],[0,0,0,1,4,4,29,1,0],[2,0,2,5,1,3,38,2,0],[2,0,0,0,6,3,28,1,0],[0,0,0,1,2,3,18,0,1],[3,1,1,2,7,1,33,1,1],[3,0,0,0,2,4,41,2,0],[2,0,0,1,2,3,31,1,1],[1,1,0,1,0,4,37,2,0],[2,0,0,0,6,3,27,1,0],[0,1,1,0,7,3,34,1,0],[3,0,2,3,1,3,35,2,0],[0,1,1,0,7,1,29,1,1],[3,1,0,1,5,3,40,2,0],[2,0,1,0,7,1,42,2,1],[3,0,1,2,7,1,42,2,0],[3,0,0,1,2,3,35,2,0],[2,0,0,1,2,2,24,0,0],[0,1,0,0,2,4,28,1,1],[3,0,0,1,2,4,26,1,0],[2,0,1,2,7,3,30,1,0],[1,1,0,1,6,4,40,2,0],[2,0,0,0,4,2,35,2,0],[2,0,0,1,0,1,34,1,0],[3,0,0,4,2,4,35,2,0],[2,1,1,2,7,3,43,2,1],[0,1,1,0,8,1,32,1,0],[3,1,0,3,3,1,56,4,0],[0,1,0,1,2,4,29,1,0],[1,0,0,0,6,1,19,0,0],[2,1,0,1,6,3,45,3,0],[2,1,0,0,4,4,37,2,0],[2,0,0,0,2,3,20,0,0],[3,0,0,0,6,3,44,2,1],[1,1,0,1,3,3,53,3,0],[0,1,0,0,6,4,29,1,0],[3,0,0,0,6,4,22,0,1],[2,1,1,2,3,1,46,3,0],[2,0,0,0,6,3,44,2,0],[2,0,2,5,1,3,33,1,0],[1,0,0,0,6,1,41,2,1],[3,0,1,0,7,1,30,1,0],[3,0,1,1,7,2,40,2,0],[2,1,0,1,3,1,50,3,0],[3,0,0,1,2,1,28,1,0],[1,0,0,0,5,2,46,3,0],[3,0,1,0,7,1,35,2,0],[1,1,0,0,2,2,24,0,1],[2,1,1,1,7,3,33,1,0],[3,0,0,0,2,3,36,2,0],[3,0,0,0,2,3,30,1,0],[3,0,0,4,6,4,44,2,0],[2,0,1,2,8,4,20,0,0],[3,0,0,3,4,4,46,3,0],[4,0,2,1,1,1,42,2,0],[3,0,1,2,7,4,60,4,0],[2,1,0,4,2,2,32,1,0],[1,1,0,0,6,3,32,1,0],[2,1,0,3,4,1,36,2,0],[2,0,0,1,6,4,33,1,0],[2,1,1,3,7,2,40,2,0],[3,0,1,0,7,4,25,1,0],[2,0,0,1,6,2,30,1,0],[4,1,0,1,5,1,42,2,0],[1,1,1,2,7,4,35,2,0],[2,0,0,0,6,1,27,1,0],[3,1,0,0,4,3,54,3,0],[0,1,0,0,6,4,44,2,0],[2,1,0,1,6,2,19,0,1],[2,1,0,0,6,4,29,1,0],[2,0,0,0,5,4,54,3,0],[1,0,0,1,0,1,31,1,0],[2,1,0,1,0,1,31,1,0],[2,1,1,0,7,4,59,4,0],[2,0,0,0,5,4,43,2,0],[1,0,0,1,3,3,49,3,0],[2,0,0,3,6,2,36,2,0],[1,0,0,3,2,2,48,3,0],[1,0,0,0,6,3,27,1,0],[2,0,0,0,0,4,29,1,0],[2,0,0,0,5,4,48,3,0],[2,1,0,0,5,4,29,1,0],[2,1,0,3,6,3,34,1,0],[2,0,1,2,3,2,44,2,0],[4,0,1,2,7,3,33,1,0],[2,1,0,0,6,4,19,0,0],[1,0,0,0,6,3,23,0,0],[0,0,1,0,8,4,25,1,1],[1,0,0,0,6,4,26,1,0],[2,1,1,2,3,2,45,3,1],[0,0,0,1,0,2,55,4,0],[1,1,0,0,2,3,21,0,1],[1,1,1,2,3,2,46,3,0],[2,1,1,2,7,1,34,1,0],[2,0,1,0,3,2,51,3,0],[3,0,0,1,4,4,59,4,0],[2,1,0,1,2,2,34,1,0],[3,0,0,1,2,3,28,1,0],[1,0,0,0,3,1,44,2,0],[2,0,2,0,1,2,34,1,0],[0,0,0,0,6,3,35,2,0],[3,1,0,1,6,2,42,2,0],[3,1,1,2,7,4,43,2,0],[3,1,0,0,4,2,36,2,0],[2,1,0,1,0,4,44,2,1],[2,0,0,0,2,4,28,1,0],[1,1,0,1,2,3,51,3,0],[1,1,0,1,4,3,30,1,0],[2,1,0,3,2,3,29,1,1],[2,0,0,3,6,1,28,1,0],[2,1,0,1,6,2,25,1,0],[2,0,1,1,7,4,32,1,0],[2,1,0,1,3,2,45,3,0],[3,1,0,1,3,2,39,2,0],[3,0,0,0,6,3,58,4,0],[1,0,0,0,2,3,32,1,1],[2,0,0,1,6,1,39,2,1],[2,1,0,3,2,4,30,1,0],[3,1,0,3,0,3,36,2,0],[1,1,2,0,1,1,46,3,0],[2,1,0,0,2,4,28,1,0],[2,1,0,0,5,1,50,3,0],[3,0,1,2,7,2,40,2,1],[2,0,1,0,7,2,52,3,1],[3,1,0,1,3,1,30,1,0],[1,0,0,0,4,3,39,2,0],[3,1,1,0,7,3,31,1,0],[1,0,1,1,7,2,41,2,0],[2,1,1,0,8,2,31,1,1],[2,0,0,0,2,1,44,2,1],[0,0,0,0,3,3,42,2,0],[1,1,0,1,3,3,55,4,0],[3,0,2,0,3,2,56,4,0],[1,0,0,0,6,3,40,2,0],[2,0,0,0,0,4,34,1,0],[2,0,0,0,6,4,40,2,0],[2,1,1,2,7,1,41,2,0],[3,0,0,0,6,3,35,2,0],[2,0,2,0,3,2,51,3,0],[1,1,1,0,7,1,38,2,0],[1,1,1,1,7,1,34,1,0],[0,0,0,1,2,4,25,1,0],[3,1,0,1,4,1,58,4,1],[3,0,0,0,2,2,40,2,0],[2,1,1,2,7,1,36,2,0],[2,0,0,0,4,4,48,3,0],[2,1,1,1,8,4,27,1,0],[1,1,0,3,4,2,51,3,0],[2,1,0,0,2,4,18,0,0],[2,1,0,1,2,4,35,2,0],[0,0,1,0,7,4,27,1,0],[3,0,1,2,7,3,55,4,1],[2,0,0,0,4,2,56,4,0],[0,1,0,3,6,3,34,1,0],[0,1,0,1,0,3,40,2,0],[2,0,0,1,2,3,34,1,0],[2,1,1,0,8,4,31,1,1],[3,1,1,2,7,3,35,2,1],[2,0,0,0,6,3,38,2,0],[3,1,0,3,0,4,34,1,0],[2,0,1,0,7,1,28,1,0],[3,0,0,1,4,3,31,1,1],[3,0,1,0,7,4,39,2,0],[2,0,1,2,7,2,51,3,0],[2,1,0,0,6,4,41,2,0],[0,0,0,0,6,3,37,2,0],[0,0,1,0,7,4,33,1,0],[0,0,1,2,7,2,32,1,0],[1,0,0,0,0,3,39,2,0],[0,0,1,0,7,3,25,1,0],[1,1,0,1,4,3,52,3,0],[2,1,0,1,6,3,43,2,0],[2,1,1,2,7,4,27,1,0],[3,1,0,0,6,3,27,1,1],[0,0,0,1,6,4,26,1,0],[2,1,2,5,3,1,42,2,0],[3,1,0,1,0,4,32,1,0],[3,1,0,1,4,3,36,2,0],[3,1,0,0,0,3,35,2,0],[0,1,0,1,5,2,47,3,0],[2,1,0,1,6,3,18,0,0],[3,1,1,0,7,3,39,2,0],[1,1,1,0,8,2,24,0,0],[2,1,1,2,7,2,33,1,0],[2,1,0,1,3,4,48,3,0],[1,1,0,0,4,2,36,2,0],[1,1,0,1,2,2,38,2,0],[2,1,0,0,6,1,27,1,0],[2,1,0,3,2,3,40,2,0],[0,1,0,0,2,2,29,1,0],[2,1,0,1,4,3,39,2,0],[1,1,0,1,2,4,42,2,0],[3,1,0,3,6,1,30,1,0],[4,1,1,2,7,3,44,2,0],[3,1,1,2,7,1,31,1,0],[2,1,2,5,1,2,25,1,0],[3,1,2,0,3,3,47,3,0],[1,1,2,1,1,2,31,1,0],[2,1,0,1,2,3,31,1,0],[2,1,0,0,0,1,40,2,0],[2,1,0,0,0,4,40,2,0],[2,1,0,3,6,1,29,1,0],[2,1,0,0,6,2,34,1,0],[1,1,0,4,4,4,45,3,0],[4,1,0,0,5,1,50,3,0],[3,1,0,1,2,2,33,1,0],[2,1,0,1,3,3,43,2,0],[2,1,0,3,3,3,51,3,0],[2,1,0,0,6,4,34,1,0],[2,1,0,1,6,3,27,1,0],[3,1,0,4,2,1,52,3,0],[2,1,0,1,5,3,38,2,0],[2,1,0,1,6,2,37,2,0],[0,1,0,4,0,1,29,1,0],[3,1,0,0,6,4,35,2,0],[1,1,0,0,2,1,40,2,0],[3,1,0,0,2,1,49,3,0],[3,1,0,4,6,1,48,3,0],[2,1,0,0,2,2,34,1,0],[1,1,0,0,6,2,32,1,0],[1,1,0,4,2,3,38,2,0],[1,1,0,1,2,3,38,2,0],[3,1,0,1,2,3,29,1,0],[3,1,0,1,6,4,54,3,0],[2,1,0,0,4,3,40,2,0],[3,1,0,4,5,2,49,3,0],[1,1,0,0,6,3,54,3,0],[3,1,0,1,5,3,47,3,0],[1,1,0,0,4,4,45,3,0],[3,1,0,0,0,1,36,2,0],[3,1,0,4,6,4,32,1,0],[3,1,0,1,6,3,40,2,0],[4,1,0,0,5,2,31,1,0],[2,1,0,1,2,3,37,2,0],[2,1,0,1,4,3,30,1,0],[2,1,0,0,4,2,39,2,0],[3,1,0,0,2,3,47,3,0],[3,1,0,0,2,2,32,1,0],[0,1,0,1,2,2,23,0,0],[2,1,0,1,6,4,27,1,0],[3,1,0,1,6,1,29,1,0],[2,1,0,0,0,2,35,2,0],[1,1,0,3,5,2,45,3,0],[2,1,0,1,5,4,54,3,0],[2,1,1,3,7,1,46,3,0],[3,1,1,0,7,3,48,3,0],[3,1,1,2,7,1,30,1,0],[3,1,1,0,3,2,47,3,0],[1,1,1,0,7,4,38,2,0],[3,1,1,2,7,4,36,2,0],[0,1,1,2,7,4,39,2,0],[1,1,1,2,7,2,40,2,0],[2,1,1,1,8,2,28,1,0],[2,1,1,0,3,2,46,3,0],[4,1,1,2,7,1,56,4,0],[1,1,1,0,7,1,40,2,0],[3,1,1,2,7,4,31,1,0],[2,1,1,1,7,4,36,2,0],[3,1,1,0,7,4,31,1,0],[3,1,1,2,7,1,36,2,0],[3,1,1,2,7,4,32,1,0],[1,1,1,1,7,3,27,1,0],[2,1,1,0,7,2,38,2,0],[3,1,1,0,7,3,36,2,0],[2,1,1,1,8,3,20,0,0],[3,1,1,0,8,4,36,2,0],[1,1,1,0,7,4,34,1,0],[2,1,1,4,8,3,26,1,0],[2,1,1,0,7,3,45,3,0],[3,1,1,2,7,4,49,3,0],[1,0,2,0,1,4,28,1,0],[2,0,2,5,1,2,38,2,0],[2,0,2,5,1,2,41,2,0],[1,0,0,1,4,4,35,2,0],[0,0,0,1,5,2,40,2,0],[2,0,0,3,6,3,30,1,0],[3,0,0,4,2,3,40,2,0],[2,0,0,3,6,2,33,1,0],[1,0,0,1,2,3,33,1,0],[3,0,0,3,6,2,47,3,0],[3,0,0,3,6,1,32,1,0],[2,0,0,0,6,3,43,2,0],[2,0,0,1,4,1,31,1,0],[3,0,0,3,6,2,32,1,0],[2,0,0,0,2,3,44,2,0],[2,0,0,1,6,3,28,1,0],[1,0,0,3,2,3,37,2,0],[1,0,0,0,6,3,42,2,0],[2,0,0,0,3,4,39,2,0],[3,0,1,0,8,4,52,3,0],[2,0,1,2,7,1,45,3,0],[3,0,1,2,7,2,47,3,0],[1,0,1,0,7,2,46,3,0],[3,0,2,5,1,3,38,2,0],[2,0,2,1,1,4,24,0,0],[0,0,0,0,0,4,29,1,0],[3,0,0,0,4,4,34,1,0],[2,0,0,1,5,1,34,1,0],[3,0,0,4,6,1,34,1,0],[0,0,0,0,4,3,25,1,0],[0,0,0,0,5,4,49,3,0],[0,0,0,1,2,4,29,1,0],[3,0,0,0,4,3,38,2,0],[2,0,0,0,6,3,32,1,0],[2,0,0,4,2,4,26,1,0],[1,0,0,1,2,4,36,2,0],[3,0,0,3,0,3,34,1,0],[2,0,0,0,6,4,38,2,0],[3,0,0,1,0,3,45,3,0],[1,0,0,0,4,4,35,2,0],[2,0,0,1,6,4,27,1,0],[2,0,1,0,7,4,39,2,0],[3,0,1,1,7,4,37,2,0],[2,0,1,1,7,2,49,3,0],[2,0,1,1,7,1,33,1,0],[2,0,1,0,7,1,28,1,0],[3,0,1,4,7,1,31,1,0],[3,0,1,2,7,4,32,1,0],[1,0,2,4,1,2,37,2,0],[0,0,2,1,1,2,29,1,0],[2,0,2,4,1,1,29,1,0],[2,0,2,0,1,4,43,2,0],[2,0,0,3,6,2,55,4,0],[2,0,0,0,6,3,28,1,0],[3,0,0,0,3,1,40,2,0],[2,0,0,0,2,3,31,1,0],[1,0,0,1,2,3,39,2,0],[2,0,0,1,6,3,40,2,0],[1,0,0,0,4,4,46,3,0],[2,0,0,3,2,2,43,2,0],[1,0,0,0,6,4,38,2,0],[3,0,0,1,5,4,55,4,0],[3,0,0,0,0,2,49,3,0],[0,0,0,0,0,3,29,1,0],[2,0,0,4,2,1,27,1,0],[2,0,0,1,6,2,32,1,0],[3,0,0,3,0,2,45,3,0],[0,0,0,1,2,1,24,0,0],[1,0,0,3,2,1,24,0,0],[3,0,0,4,6,4,39,2,0],[2,0,0,0,3,3,42,2,0],[2,0,0,1,6,4,37,2,0],[0,0,0,0,2,1,27,1,0],[4,0,0,0,6,1,35,2,0],[2,0,0,1,2,3,34,1,0],[3,0,0,1,0,4,53,3,0],[2,0,0,0,5,2,48,3,0],[1,0,0,1,2,2,30,1,0],[2,0,0,0,0,1,29,1,0],[3,0,0,3,0,3,49,3,0],[2,0,0,0,0,3,43,2,0],[2,0,0,3,2,4,25,1,0],[2,0,0,3,6,4,47,3,0],[3,0,0,1,2,3,35,2,0],[2,0,0,1,6,2,30,1,0],[1,0,0,1,2,4,34,1,0],[3,0,0,3,6,2,27,1,0],[3,0,0,0,2,3,31,1,0],[0,0,0,0,6,4,30,1,0],[3,0,0,0,6,4,34,1,0],[3,0,0,0,0,1,44,2,0],[2,0,0,1,2,2,42,2,0],[1,0,0,0,2,4,35,2,0],[2,0,0,1,5,1,42,2,0],[2,0,0,0,6,4,28,1,0],[2,0,0,0,0,3,30,1,0],[2,0,0,1,6,3,24,0,0],[0,0,0,1,0,1,39,2,0],[2,0,0,0,5,1,44,2,0],[3,0,0,0,4,3,35,2,0],[3,0,0,0,6,1,33,1,0],[2,0,0,3,6,3,23,0,0],[3,0,0,0,0,3,36,2,0],[3,0,0,0,2,4,40,2,0],[2,0,0,1,0,1,42,2,0],[2,0,0,0,2,3,35,2,0],[0,0,0,0,4,2,28,1,0],[2,0,0,0,6,3,29,1,0],[4,0,0,1,4,1,39,2,0],[2,0,0,1,2,2,33,1,0],[2,0,0,1,5,1,55,4,0],[2,0,0,0,4,3,37,2,0],[3,0,0,1,2,3,26,1,0],[3,0,0,0,2,4,36,2,0],[2,0,0,0,2,2,36,2,0],[0,0,0,0,2,3,23,0,0],[3,0,0,1,6,4,34,1,0],[0,0,0,0,6,4,39,2,0],[1,0,0,0,0,3,24,0,0],[3,0,0,1,6,3,35,2,0],[2,0,0,0,0,2,41,2,0],[3,0,0,0,6,3,40,2,0],[2,0,0,1,2,1,26,1,0],[3,0,0,0,0,2,46,3,0],[2,0,0,0,3,3,49,3,0],[0,0,0,1,6,4,21,0,0],[2,0,0,4,2,1,26,1,0],[2,0,0,1,2,1,35,2,0],[2,0,0,0,4,2,33,1,0],[2,0,0,0,2,1,29,1,0],[2,0,0,3,6,1,32,1,0],[2,0,0,0,6,2,44,2,0],[2,0,0,0,2,3,42,2,0],[1,0,0,0,6,3,22,0,0],[1,0,0,4,2,4,23,0,0],[2,0,0,1,5,2,53,3,0],[1,0,1,0,7,4,31,1,0],[1,0,1,2,7,1,30,1,0],[2,0,1,0,7,2,41,2,0],[3,0,1,1,7,3,34,1,0],[2,0,1,0,7,3,29,1,0],[3,0,1,1,7,4,33,1,0],[2,0,1,2,7,1,48,3,0],[1,0,1,1,7,1,40,2,0],[3,0,1,0,7,1,33,1,0],[1,0,1,0,8,3,31,1,0],[2,0,1,3,7,3,31,1,0],[3,0,1,1,8,2,32,1,0],[3,0,1,1,7,1,35,2,0],[3,0,1,3,7,2,30,1,0],[2,0,1,0,7,2,38,2,0],[2,0,1,0,7,3,32,1,0],[0,0,1,0,8,3,35,2,0],[4,0,1,2,7,4,32,1,0],[2,0,1,1,7,3,39,2,0],[1,0,1,2,7,2,37,2,0],[1,0,1,2,7,2,36,2,0],[3,0,1,0,7,2,38,2,0],[0,0,1,0,7,3,30,1,0],[2,0,1,0,8,1,38,2,0],[3,0,1,2,7,1,39,2,0],[3,0,1,1,3,2,40,2,0],[3,0,1,2,7,3,33,1,0],[2,0,1,1,7,3,29,1,0],[2,0,1,1,7,4,26,1,0],[2,0,1,4,7,1,34,1,0],[0,0,1,0,8,1,20,0,0],[2,0,1,1,7,1,28,1,0],[2,0,1,2,7,3,41,2,0],[2,0,1,2,7,4,27,1,0],[3,0,1,0,3,1,46,3,0],[1,1,0,4,6,3,22,0,0],[2,1,0,1,6,2,38,2,0],[0,1,0,3,6,4,24,0,0],[1,1,0,0,2,4,27,1,0],[2,1,2,0,1,4,44,2,0],[3,1,2,0,1,4,35,2,0],[2,1,0,1,5,4,44,2,0],[2,1,0,0,4,2,47,3,0],[2,1,0,1,2,1,49,3,0],[0,1,0,1,2,4,31,1,0],[1,1,0,4,4,2,35,2,0],[1,1,0,0,6,3,26,1,0],[1,1,0,0,4,1,40,2,0],[1,1,0,1,0,4,33,1,0],[0,1,0,0,0,3,49,3,0],[2,1,0,0,0,4,44,2,0],[1,1,0,1,4,3,38,2,0],[3,1,0,0,4,3,36,2,0],[3,1,0,1,0,3,35,2,0],[4,1,0,1,2,1,45,3,0],[2,1,0,1,4,1,54,3,0],[2,1,0,0,4,4,40,2,0],[0,1,1,2,7,3,41,2,0],[1,1,1,1,7,4,31,1,0],[3,1,1,0,7,4,35,2,0],[0,1,1,1,7,4,34,1,0],[3,1,1,3,7,3,36,2,0],[2,1,1,1,7,3,47,3,0],[2,1,1,0,3,4,58,4,0],[0,1,1,1,7,3,24,0,0],[3,1,1,2,7,2,36,2,0],[1,0,0,0,0,4,40,2,0],[1,0,0,1,6,1,31,1,0],[2,0,0,0,2,4,39,2,0],[2,0,1,0,7,3,34,1,0],[4,0,2,5,1,4,44,2,0],[3,0,2,4,1,2,38,2,0],[3,0,0,0,5,3,58,4,0],[3,0,0,4,6,4,34,1,0],[3,0,0,0,2,1,36,2,0],[4,0,0,1,0,3,50,3,0],[2,0,0,0,0,4,42,2,0],[3,0,0,0,0,3,35,2,0],[3,0,0,1,6,4,35,2,0],[0,0,0,1,4,3,44,2,0],[4,0,0,1,5,4,50,3,0],[2,0,0,0,0,3,29,1,0],[1,0,1,0,7,4,28,1,0],[3,0,2,5,3,2,55,4,0],[2,0,0,1,0,1,45,3,0],[3,0,0,1,5,4,46,3,0],[3,0,0,0,6,1,42,2,0],[0,0,0,4,2,3,25,1,0],[4,0,0,1,6,3,41,2,0],[3,0,0,0,0,3,55,4,0],[2,0,0,1,0,4,38,2,0],[3,0,0,0,2,3,33,1,0],[1,0,0,4,2,2,29,1,0],[2,0,0,0,0,1,36,2,0],[3,0,0,1,2,3,35,2,0],[2,0,0,3,4,4,45,3,0],[3,0,0,1,6,4,34,1,0],[0,0,0,1,2,1,29,1,0],[2,0,0,1,6,4,44,2,0],[4,0,0,0,0,3,33,1,0],[2,0,1,1,7,2,29,1,0],[2,0,1,0,7,4,46,3,0],[3,0,1,2,7,4,42,2,0],[2,0,1,3,7,3,34,1,0],[2,0,1,2,3,3,50,3,0],[2,0,1,1,7,4,43,2,0],[2,0,1,0,7,4,34,1,0],[0,0,1,1,8,1,21,0,0],[1,0,1,0,7,3,41,2,0],[2,1,0,1,5,3,31,1,0],[3,1,1,0,7,3,45,3,0],[3,1,0,1,3,4,54,3,0],[2,1,0,1,2,2,38,2,0],[0,1,0,3,4,4,31,1,0],[2,1,2,0,1,3,45,3,0],[2,1,0,1,4,1,28,1,0],[2,1,0,0,6,4,26,1,0],[3,1,0,0,4,2,41,2,0],[1,1,0,0,6,1,56,4,0],[4,1,0,1,3,3,54,3,0],[1,1,0,1,2,1,49,3,0],[2,1,0,1,6,1,28,1,0],[0,1,1,1,8,3,27,1,0],[2,1,1,2,7,2,41,2,0],[3,1,1,0,8,3,35,2,0],[2,1,1,2,7,3,34,1,0],[3,0,0,0,0,3,56,4,0],[3,0,0,0,2,2,36,2,0],[0,0,0,0,0,3,45,3,0],[3,0,0,3,6,3,42,2,0],[2,0,0,1,2,4,26,1,0],[2,0,1,1,3,2,58,4,0],[3,0,1,2,7,4,36,2,0],[0,0,2,5,1,4,36,2,0],[1,0,0,0,0,3,33,1,0],[2,0,0,0,6,1,31,1,0],[4,0,0,1,3,4,48,3,0],[3,0,1,0,7,4,43,2,0],[2,0,2,0,1,3,30,1,0],[3,0,0,1,0,4,60,4,0],[1,0,0,0,0,1,36,2,0],[3,0,0,0,2,1,41,2,0],[2,0,0,1,2,2,42,2,0],[2,0,0,1,4,2,39,2,0],[1,0,0,1,4,1,39,2,0],[3,0,0,3,6,4,55,4,0],[1,0,0,0,6,3,57,4,0],[1,0,0,0,5,3,43,2,0],[2,0,0,0,6,4,41,2,0],[2,0,0,3,6,4,45,3,0],[2,0,0,1,0,3,47,3,0],[0,0,0,1,5,3,39,2,0],[2,0,0,1,3,4,32,1,0],[3,0,0,0,4,4,32,1,0],[1,0,0,4,3,4,42,2,0],[4,0,1,2,3,4,55,4,0],[1,0,1,3,7,3,34,1,0],[2,0,1,2,7,4,34,1,0],[3,1,0,1,4,3,53,3,0],[2,1,1,0,7,4,33,1,0],[2,1,0,0,5,4,37,2,0],[2,1,0,1,5,1,58,4,0],[3,1,0,4,6,2,36,2,0],[1,1,1,4,7,3,25,1,0],[3,1,1,2,8,4,38,2,0],[1,0,2,1,3,4,40,2,0],[2,0,0,0,4,2,27,1,0],[3,0,0,1,6,1,37,2,0],[1,0,1,3,8,3,34,1,0],[3,0,1,0,8,4,36,2,0],[2,1,2,5,1,4,30,1,1],[2,1,2,5,1,2,27,1,1],[4,1,0,0,4,2,31,1,1],[2,1,0,0,6,3,31,1,1],[2,1,1,3,7,2,29,1,1],[3,1,1,0,8,3,31,1,1],[3,1,2,3,1,3,34,1,1],[4,1,0,3,4,4,53,3,1],[2,1,0,0,6,2,31,1,1],[2,1,1,2,8,2,29,1,1],[3,0,0,0,2,1,34,1,1],[1,0,0,1,2,1,28,1,1],[3,0,1,0,7,3,50,3,1],[2,0,1,0,7,3,47,3,1],[2,0,1,3,8,3,28,1,1],[2,0,1,2,8,1,23,0,1],[2,0,1,3,8,1,29,1,1],[4,0,2,5,1,1,31,1,1],[0,0,2,5,1,3,24,0,1],[2,0,0,3,2,4,28,1,1],[1,0,0,3,2,3,56,4,1],[2,0,0,1,4,2,38,2,1],[3,0,0,3,6,1,29,1,1],[1,0,0,0,2,4,56,4,1],[3,0,0,0,2,1,40,2,1],[3,0,0,1,4,1,37,2,1],[3,0,0,0,2,2,32,1,1],[2,0,1,2,7,4,46,3,1],[1,0,1,0,8,1,25,1,1],[2,0,1,1,7,1,35,2,1],[2,0,1,0,7,1,30,1,1],[3,0,1,2,7,3,31,1,1],[1,0,1,0,7,2,32,1,1],[0,0,1,2,8,2,21,0,1],[2,0,1,1,8,4,30,1,1],[1,1,0,0,6,3,32,1,1],[0,1,0,4,0,4,29,1,1],[1,1,1,1,8,3,48,3,1],[1,1,1,1,8,4,18,0,1],[1,1,2,1,1,2,26,1,1],[2,1,0,0,2,1,35,2,1],[0,1,0,1,2,1,22,0,1],[1,1,1,2,7,3,28,1,1],[1,0,0,1,6,2,44,2,1],[2,0,0,0,2,4,31,1,1],[2,0,0,3,6,3,43,2,1],[2,0,0,1,2,1,24,0,1],[3,0,1,2,7,4,31,1,1],[2,0,2,5,1,1,29,1,1],[3,0,0,1,6,4,29,1,1],[2,0,0,1,2,2,28,1,1],[2,0,0,0,2,1,40,2,1],[0,0,0,1,2,3,23,0,1],[2,0,1,2,7,1,50,3,1],[1,0,1,1,7,4,35,2,1],[4,0,1,2,7,1,36,2,1],[3,0,1,0,7,1,53,3,1],[3,0,1,2,7,2,32,1,1],[2,0,1,0,7,4,35,2,1],[1,1,0,1,0,2,46,3,1],[2,1,1,0,7,2,46,3,1],[1,0,0,0,2,1,49,3,1],[2,1,0,0,2,1,39,2,1],[3,1,1,1,7,2,34,1,1],[2,1,1,0,7,1,33,1,1],[3,0,0,3,6,1,34,1,1],[1,0,0,0,6,4,29,1,1],[3,0,1,4,7,4,35,2,1],[0,0,0,0,6,2,22,0,1],[2,0,1,0,8,4,23,0,1]]}</script>
   <script>
-    /**
-     * To switch from the video walkthrough to the live interactive Tableau Public dashboard:
-     * 1. Publish HR_Data_Tableau_Project.twb to Tableau Public (with extracted data).
-     * 2. Paste the published Share Link URL below, e.g.:
-     *    "https://public.tableau.com/views/HRAnalyticsDashboard/HRanalyticsdashboards"
-     */
-    const TABLEAU_PUBLIC_URL = "";
+    (function () {
+      const { lookups, records } = JSON.parse(document.getElementById("hr-data").textContent);
+      // Record indices: 0=ed, 1=g, 2=d, 3=ef, 4=jr, 5=js, 6=age, 7=ab, 8=at
 
-    if (TABLEAU_PUBLIC_URL.trim() !== "") {
-      const container = document.getElementById("viewer-container");
-      const badge = document.getElementById("mode-badge");
-      badge.textContent = "Live Interactive Tableau";
+      const COLORS = {
+        gender: { Male: "#4ea9ff", Female: "#c61daa" },
+        dept: { "R&D": "#2a5783", "Sales": "#b9ddf1", "HR": "#6394be" }
+      };
 
-      const viz = document.createElement("tableau-viz");
-      viz.setAttribute("id", "tableauViz");
-      viz.setAttribute("src", TABLEAU_PUBLIC_URL.trim());
-      viz.setAttribute("toolbar", "bottom");
-      viz.setAttribute("hide-tabs", "");
-      container.innerHTML = "";
-      container.appendChild(viz);
-    }
+      const state = {
+        eduSelected: new Set(lookups.ed),
+        binSize: 2,
+        gender: null,
+        dept: null,
+        eduField: null,
+        ageBand: null
+      };
+
+      const tooltip = document.getElementById("tooltip");
+      function showTip(evt, html) {
+        tooltip.innerHTML = html;
+        tooltip.style.display = "block";
+        const pad = 12;
+        const x = Math.min(window.innerWidth - tooltip.offsetWidth - pad, evt.clientX + pad);
+        const y = Math.min(window.innerHeight - tooltip.offsetHeight - pad, evt.clientY + pad);
+        tooltip.style.left = Math.max(pad, x) + "px";
+        tooltip.style.top = Math.max(pad, y) + "px";
+      }
+      function hideTip() { tooltip.style.display = "none"; }
+
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const t = btn.dataset.tab;
+          document.getElementById("tab-dashboard").classList.toggle("hidden", t !== "dashboard");
+          document.getElementById("tab-video").classList.toggle("hidden", t !== "video");
+          document.getElementById("tab-files").classList.toggle("hidden", t !== "files");
+        });
+      });
+
+      // Education dropdown
+      const eduTrigger = document.getElementById("edu-trigger");
+      const eduMenu = document.getElementById("edu-menu");
+      eduTrigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        eduMenu.classList.toggle("open");
+      });
+      document.addEventListener("click", (e) => {
+        if (!document.getElementById("edu-dropdown").contains(e.target)) {
+          eduMenu.classList.remove("open");
+        }
+      });
+
+      function buildEduMenu() {
+        eduMenu.innerHTML = "";
+        const allOpt = document.createElement("label");
+        allOpt.className = "filter-option";
+        const allCb = document.createElement("input");
+        allCb.type = "checkbox";
+        allCb.checked = state.eduSelected.size === lookups.ed.length;
+        allCb.addEventListener("change", () => {
+          if (allCb.checked) state.eduSelected = new Set(lookups.ed);
+          else state.eduSelected.clear();
+          buildEduMenu();
+          render();
+        });
+        allOpt.append(allCb, document.createTextNode("(All)"));
+        eduMenu.appendChild(allOpt);
+
+        const div = document.createElement("div");
+        div.className = "filter-divider";
+        eduMenu.appendChild(div);
+
+        lookups.ed.forEach((edu) => {
+          const opt = document.createElement("label");
+          opt.className = "filter-option";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = state.eduSelected.has(edu);
+          cb.addEventListener("change", () => {
+            if (cb.checked) state.eduSelected.add(edu);
+            else state.eduSelected.delete(edu);
+            buildEduMenu();
+            render();
+          });
+          opt.append(cb, document.createTextNode(edu));
+          eduMenu.appendChild(opt);
+        });
+
+        const count = state.eduSelected.size;
+        document.getElementById("edu-summary").textContent =
+          count === lookups.ed.length ? "All (" + count + ")" : count + " selected";
+      }
+
+      document.getElementById("bin-slider").addEventListener("input", (e) => {
+        state.binSize = Number(e.target.value);
+        document.getElementById("bin-val").textContent = state.binSize;
+        renderAgeHist(getFilteredRecords());
+      });
+
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        state.eduSelected = new Set(lookups.ed);
+        state.binSize = 2;
+        state.gender = null;
+        state.dept = null;
+        state.eduField = null;
+        state.ageBand = null;
+        document.getElementById("bin-slider").value = 2;
+        document.getElementById("bin-val").textContent = 2;
+        buildEduMenu();
+        render();
+      });
+
+      document.querySelectorAll("[data-gender]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const g = el.dataset.gender;
+          state.gender = state.gender === g ? null : g;
+          render();
+        });
+      });
+
+      function getFilteredRecords(ignoreKey) {
+        return records.filter((r) => {
+          if (!state.eduSelected.has(lookups.ed[r[0]])) return false;
+          if (ignoreKey !== "gender" && state.gender && lookups.g[r[1]] !== state.gender) return false;
+          if (ignoreKey !== "dept" && state.dept && lookups.d[r[2]] !== state.dept) return false;
+          if (ignoreKey !== "eduField" && state.eduField && lookups.ef[r[3]] !== state.eduField) return false;
+          if (ignoreKey !== "ageBand" && state.ageBand && lookups.ab[r[7]] !== state.ageBand) return false;
+          return true;
+        });
+      }
+
+      function renderActiveFilters() {
+        const bar = document.getElementById("active-filters");
+        const chips = [];
+        if (state.eduSelected.size < lookups.ed.length) {
+          chips.push({ key: "edu", text: "Education: " + ([...state.eduSelected].join(", ") || "None") });
+        }
+        if (state.gender) chips.push({ key: "gender", text: "Gender: " + state.gender });
+        if (state.dept) chips.push({ key: "dept", text: "Department: " + state.dept });
+        if (state.eduField) chips.push({ key: "eduField", text: "Education Field: " + state.eduField });
+        if (state.ageBand) chips.push({ key: "ageBand", text: "Age Band: " + state.ageBand });
+
+        if (!chips.length) {
+          bar.classList.remove("visible");
+          bar.innerHTML = "";
+          return;
+        }
+        bar.classList.add("visible");
+        bar.innerHTML = "<strong>Active Filters:</strong>";
+        chips.forEach((c) => {
+          const span = document.createElement("span");
+          span.className = "chip";
+          span.innerHTML = c.text + ' <span style="cursor:pointer;color:#f1ce63">&times;</span>';
+          span.querySelector("span").addEventListener("click", () => {
+            if (c.key === "edu") { state.eduSelected = new Set(lookups.ed); buildEduMenu(); }
+            else state[c.key] = null;
+            render();
+          });
+          bar.appendChild(span);
+        });
+      }
+
+      function renderKPIs(rows) {
+        const total = rows.length;
+        const attr = rows.reduce((s, r) => s + r[8], 0);
+        const active = total - attr;
+        const rate = total ? ((attr / total) * 100).toFixed(2) + "%" : "0.00%";
+        const avgAge = total ? (rows.reduce((s, r) => s + r[6], 0) / total).toFixed(2) : "0.00";
+        document.getElementById("kpi-scope").textContent =
+          "Showing " + total.toLocaleString() + " of " + records.length.toLocaleString() + " employees";
+        const items = [
+          ["Employee Count", total.toLocaleString()],
+          ["Attrition Count", attr.toLocaleString()],
+          ["Attrition Rate", rate],
+          ["Active Employee", active.toLocaleString()],
+          ["Average Age", avgAge]
+        ];
+        document.getElementById("kpi-strip").innerHTML = items
+          .map(
+            ([label, val]) =>
+              `<div class="kpi-item"><div class="kpi-name">${label}</div><div class="kpi-num">${val}</div></div>`
+          )
+          .join("");
+      }
+
+      function renderGenderLollipop(rows) {
+        const counts = { Male: 0, Female: 0 };
+        rows.forEach((r) => {
+          if (r[8] === 1) counts[lookups.g[r[1]]] += 1;
+        });
+        const maxVal = Math.max(1, counts.Male, counts.Female);
+        const W = 280, H = 112, left = 58, right = 34;
+        const span = W - left - right;
+        const entries = ["Male", "Female"];
+        let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+        entries.forEach((g, i) => {
+          const y = 34 + i * 44;
+          const xEnd = left + (counts[g] / maxVal) * span;
+          const dim = state.gender && state.gender !== g ? "dimmed" : "";
+          svg += `
+            <g class="clickable ${dim}" data-click-gender="${g}">
+              <text x="${left - 10}" y="${y + 4}" text-anchor="end" fill="#f8fafc" font-size="12" font-weight="600">${g}</text>
+              <line x1="${left}" y1="${y}" x2="${Math.max(left, xEnd)}" y2="${y}" stroke="${COLORS.gender[g]}" stroke-width="4" stroke-linecap="round" />
+              <circle cx="${Math.max(left, xEnd)}" cy="${y}" r="14" fill="${COLORS.gender[g]}" />
+              <text x="${Math.max(left, xEnd)}" y="${y + 4}" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">${counts[g]}</text>
+            </g>`;
+        });
+        svg += `</svg>`;
+        const el = document.getElementById("chart-gender");
+        el.innerHTML = svg;
+        el.querySelectorAll("[data-click-gender]").forEach((node) => {
+          const g = node.dataset.clickGender;
+          node.addEventListener("click", () => {
+            state.gender = state.gender === g ? null : g;
+            render();
+          });
+          node.addEventListener("mousemove", (e) =>
+            showTip(e, `<strong>${g}</strong><br/>Attrition Count: ${counts[g]}`)
+          );
+          node.addEventListener("mouseleave", hideTip);
+        });
+      }
+
+      function polar(cx, cy, r, angleRad) {
+        return [cx + r * Math.cos(angleRad), cy + r * Math.sin(angleRad)];
+      }
+
+      function arcPath(cx, cy, rOuter, rInner, startA, endA) {
+        const large = endA - startA > Math.PI ? 1 : 0;
+        const [x1, y1] = polar(cx, cy, rOuter, startA);
+        const [x2, y2] = polar(cx, cy, rOuter, endA);
+        if (rInner <= 0) {
+          return `M ${cx} ${cy} L ${x1} ${y1} A ${rOuter} ${rOuter} 0 ${large} 1 ${x2} ${y2} Z`;
+        }
+        const [x3, y3] = polar(cx, cy, rInner, endA);
+        const [x4, y4] = polar(cx, cy, rInner, startA);
+        return `M ${x1} ${y1} A ${rOuter} ${rOuter} 0 ${large} 1 ${x2} ${y2} L ${x3} ${y3} A ${rInner} ${rInner} 0 ${large} 0 ${x4} ${y4} Z`;
+      }
+
+      function renderDeptPie(rows) {
+        const counts = { "R&D": 0, "Sales": 0, "HR": 0 };
+        rows.forEach((r) => {
+          if (r[8] === 1) counts[lookups.d[r[2]]] += 1;
+        });
+        const total = Object.values(counts).reduce((a, b) => a + b, 0);
+        const W = 280, H = 225, cx = 140, cy = 112, R = 90;
+        let angle = -Math.PI / 2;
+        let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+        if (total === 0) {
+          svg += `<text x="${cx}" y="${cy}" text-anchor="middle" fill="#9fb3c8" font-size="13">No attrition records</text>`;
+        } else {
+          const items = ["R&D", "Sales", "HR"].filter((d) => counts[d] > 0);
+          items.forEach((d) => {
+            const val = counts[d];
+            const frac = val / total;
+            const sweep = frac * Math.PI * 2;
+            const end = angle + sweep;
+            const mid = angle + sweep / 2;
+            const dim = state.dept && state.dept !== d ? "dimmed" : "";
+            const path =
+              items.length === 1
+                ? `<circle cx="${cx}" cy="${cy}" r="${R}" fill="${COLORS.dept[d]}" />`
+                : `<path d="${arcPath(cx, cy, R, 0, angle, end)}" fill="${COLORS.dept[d]}" stroke="#132438" stroke-width="2" />`;
+            const [lx, ly] = polar(cx, cy, R * 0.62, mid);
+            const txtColor = d === "Sales" ? "#0f172a" : "#ffffff";
+            const pct = (frac * 100).toFixed(1) + "%";
+            svg += `
+              <g class="clickable ${dim}" data-click-dept="${d}">
+                ${path}
+                ${
+                  frac > 0.04
+                    ? `<text x="${lx}" y="${ly - 2}" text-anchor="middle" fill="${txtColor}" font-size="11" font-weight="700">${val}</text>
+                       <text x="${lx}" y="${ly + 11}" text-anchor="middle" fill="${txtColor}" font-size="10">${pct}</text>`
+                    : ""
+                }
+              </g>`;
+            angle = end;
+          });
+        }
+        svg += `</svg>`;
+        const el = document.getElementById("chart-dept");
+        el.innerHTML = svg;
+
+        el.querySelectorAll("[data-click-dept]").forEach((node) => {
+          const d = node.dataset.clickDept;
+          const pct = total ? ((counts[d] / total) * 100).toFixed(2) : "0.00";
+          node.addEventListener("click", () => {
+            state.dept = state.dept === d ? null : d;
+            render();
+          });
+          node.addEventListener("mousemove", (e) =>
+            showTip(e, `<strong>${d}</strong><br/>Attrition: ${counts[d]} (${pct}%)`)
+          );
+          node.addEventListener("mouseleave", hideTip);
+        });
+
+        document.getElementById("legend-dept").innerHTML = ["R&D", "Sales", "HR"]
+          .map(
+            (d) =>
+              `<span class="legend-item" data-legend-dept="${d}"><span class="swatch" style="background:${COLORS.dept[d]}"></span>${d} (${counts[d]})</span>`
+          )
+          .join("");
+        document.querySelectorAll("[data-legend-dept]").forEach((node) => {
+          node.addEventListener("click", () => {
+            const d = node.dataset.legendDept;
+            state.dept = state.dept === d ? null : d;
+            render();
+          });
+        });
+      }
+
+      function lerpColor(c1, c2, t) {
+        const a = [parseInt(c1.slice(1, 3), 16), parseInt(c1.slice(3, 5), 16), parseInt(c1.slice(5, 7), 16)];
+        const b = [parseInt(c2.slice(1, 3), 16), parseInt(c2.slice(3, 5), 16), parseInt(c2.slice(5, 7), 16)];
+        const r = a.map((v, i) => Math.round(v + (b[i] - v) * t));
+        return `rgb(${r[0]},${r[1]},${r[2]})`;
+      }
+
+      function renderAgeHist(rows) {
+        const bSize = state.binSize;
+        const minAge = 18, maxAge = 60;
+        const startBin = Math.floor(minAge / bSize) * bSize;
+        const endBin = Math.floor(maxAge / bSize) * bSize;
+        const bins = [];
+        const map = {};
+        for (let b = startBin; b <= endBin; b += bSize) {
+          bins.push(b);
+          map[b] = { total: 0, attr: 0 };
+        }
+        rows.forEach((r) => {
+          const b = Math.floor(r[6] / bSize) * bSize;
+          if (map[b]) {
+            map[b].total += 1;
+            map[b].attr += r[8];
+          }
+        });
+        const maxCnt = Math.max(1, ...bins.map((b) => map[b].total));
+        const W = 470, H = 250, padL = 30, padR = 10, padT = 22, padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const barW = plotW / bins.length;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+        bins.forEach((b, idx) => {
+          const cnt = map[b].total;
+          const h = (cnt / maxCnt) * plotH;
+          const x = padL + idx * barW + 1.5;
+          const y = padT + (plotH - h);
+          const w = Math.max(4, barW - 3);
+          const color = lerpColor("#69b7c4", "#1b4f72", cnt / maxCnt);
+          svg += `
+            <g class="clickable" data-bin="${b}">
+              <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${color}" />
+              ${cnt > 0 && bins.length <= 24 ? `<text x="${x + w / 2}" y="${y - 4}" text-anchor="middle" fill="#e2e8f0" font-size="9">${cnt}</text>` : ""}
+              <text x="${x + w / 2}" y="${H - 12}" text-anchor="middle" fill="#9fb3c8" font-size="9">${b}</text>
+            </g>`;
+        });
+        svg += `</svg>`;
+        const el = document.getElementById("chart-age-hist");
+        el.innerHTML = svg;
+        el.querySelectorAll("[data-bin]").forEach((node) => {
+          const b = Number(node.dataset.bin);
+          node.addEventListener("mousemove", (e) =>
+            showTip(
+              e,
+              `<strong>Age ${b}–${b + bSize - 1}</strong><br/>Employees: ${map[b].total}<br/>Attrition: ${map[b].attr}`
+            )
+          );
+          node.addEventListener("mouseleave", hideTip);
+        });
+      }
+
+      function renderSatisfactionMatrix(rows) {
+        const roles = lookups.jr;
+        const grid = {};
+        const colTotals = { 1: 0, 2: 0, 3: 0, 4: 0 };
+        let grandTotal = 0;
+        let maxCell = 1;
+        roles.forEach((jr) => {
+          grid[jr] = { 1: [0, 0], 2: [0, 0], 3: [0, 0], 4: [0, 0], total: 0 };
+        });
+        rows.forEach((r) => {
+          const jr = lookups.jr[r[4]];
+          const js = r[5];
+          grid[jr][js][0] += 1;
+          grid[jr][js][1] += r[8];
+          grid[jr].total += 1;
+          colTotals[js] += 1;
+          grandTotal += 1;
+          if (grid[jr][js][0] > maxCell) maxCell = grid[jr][js][0];
+        });
+
+        let html = `<table class="heatmap"><thead><tr><th class="role-col">Job Role</th><th>1</th><th>2</th><th>3</th><th>4</th><th>Total</th></tr></thead><tbody>`;
+        roles.forEach((jr) => {
+          html += `<tr><td class="role-col">${jr}</td>`;
+          [1, 2, 3, 4].forEach((js) => {
+            const [cnt, attr] = grid[jr][js];
+            const ratio = cnt / maxCell;
+            const bg = cnt === 0 ? "rgba(13,26,42,0.4)" : lerpColor("#dbeafe", "#1d4ed8", ratio);
+            const fg = ratio > 0.52 ? "#ffffff" : cnt === 0 ? "#64748b" : "#0f172a";
+            html += `<td style="background:${bg};color:${fg};font-weight:600;cursor:default" data-role="${jr}" data-js="${js}" data-cnt="${cnt}" data-attr="${attr}">${cnt}</td>`;
+          });
+          html += `<td class="total-cell">${grid[jr].total}</td></tr>`;
+        });
+        html += `<tr class="total-row"><td class="role-col">Grand Total</td><td>${colTotals[1]}</td><td>${colTotals[2]}</td><td>${colTotals[3]}</td><td>${colTotals[4]}</td><td>${grandTotal}</td></tr>`;
+        html += `</tbody></table>`;
+
+        const el = document.getElementById("chart-satisfaction");
+        el.innerHTML = html;
+        el.querySelectorAll("td[data-role]").forEach((td) => {
+          td.addEventListener("mousemove", (e) =>
+            showTip(
+              e,
+              `<strong>${td.dataset.role}</strong><br/>Satisfaction: ${td.dataset.js}<br/>Employees: ${td.dataset.cnt}<br/>Attrition: ${td.dataset.attr}`
+            )
+          );
+          td.addEventListener("mouseleave", hideTip);
+        });
+      }
+
+      function renderEduFieldBars(rows) {
+        const counts = {};
+        lookups.ef.forEach((f) => (counts[f] = 0));
+        rows.forEach((r) => {
+          if (r[8] === 1) counts[lookups.ef[r[3]]] += 1;
+        });
+        const sorted = lookups.ef.slice().sort((a, b) => counts[b] - counts[a]);
+        const totalAttr = sorted.reduce((s, f) => s + counts[f], 0);
+        const maxVal = Math.max(1, ...sorted.map((f) => counts[f]));
+        const W = 380, H = 228, left = 125, right = 42, rowH = 34;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}">`;
+        sorted.forEach((f, i) => {
+          const y = 14 + i * rowH;
+          const w = (counts[f] / maxVal) * (W - left - right);
+          const dim = state.eduField && state.eduField !== f ? "dimmed" : "";
+          svg += `
+            <g class="clickable ${dim}" data-ef="${f}">
+              <text x="${left - 8}" y="${y + 15}" text-anchor="end" fill="#f8fafc" font-size="11" font-weight="600">${f}</text>
+              <rect x="${left}" y="${y}" width="${Math.max(2, w)}" height="22" rx="4" fill="#a0cbe8" />
+              <text x="${left + Math.max(2, w) + 6}" y="${y + 15}" fill="#ffffff" font-size="11" font-weight="700">${counts[f]}</text>
+            </g>`;
+        });
+        svg += `</svg>`;
+        const el = document.getElementById("chart-edu-field");
+        el.innerHTML = svg;
+        el.querySelectorAll("[data-ef]").forEach((node) => {
+          const f = node.dataset.ef;
+          const pct = totalAttr ? ((counts[f] / totalAttr) * 100).toFixed(1) : "0.0";
+          node.addEventListener("click", () => {
+            state.eduField = state.eduField === f ? null : f;
+            render();
+          });
+          node.addEventListener("mousemove", (e) =>
+            showTip(e, `<strong>${f}</strong><br/>Attrition: ${counts[f]} (${pct}%)`)
+          );
+          node.addEventListener("mouseleave", hideTip);
+        });
+      }
+
+      function renderAgeDonuts(rows) {
+        const stats = {};
+        lookups.ab.forEach((ab) => (stats[ab] = { Male: 0, Female: 0, total: 0 }));
+        let grandAttr = 0;
+        rows.forEach((r) => {
+          if (r[8] === 1) {
+            const ab = lookups.ab[r[7]];
+            const g = lookups.g[r[1]];
+            stats[ab][g] += 1;
+            stats[ab].total += 1;
+            grandAttr += 1;
+          }
+        });
+
+        const grid = document.getElementById("chart-age-donuts");
+        grid.innerHTML = "";
+        lookups.ab.forEach((ab) => {
+          const s = stats[ab];
+          const card = document.createElement("div");
+          card.className = "donut-card" + (state.ageBand === ab ? " selected" : "");
+          if (state.ageBand && state.ageBand !== ab) card.style.opacity = "0.35";
+
+          const size = 128, cx = 64, cy = 64, rOut = 54, rIn = 31;
+          let svg = `<svg viewBox="0 0 ${size} ${size}">`;
+          if (s.total === 0) {
+            svg += `<circle cx="${cx}" cy="${cy}" r="${rOut}" fill="#1f344d" />`;
+          } else if (s.Male === s.total || s.Female === s.total) {
+            const c = s.Male > 0 ? COLORS.gender.Male : COLORS.gender.Female;
+            svg += `<circle cx="${cx}" cy="${cy}" r="${rOut}" fill="${c}" />`;
+          } else {
+            const mSweep = (s.Male / s.total) * Math.PI * 2;
+            const start = -Math.PI / 2;
+            svg += `<path d="${arcPath(cx, cy, rOut, rIn, start, start + mSweep)}" fill="${COLORS.gender.Male}" />`;
+            svg += `<path d="${arcPath(cx, cy, rOut, rIn, start + mSweep, start + Math.PI * 2)}" fill="${COLORS.gender.Female}" />`;
+          }
+          svg += `<circle cx="${cx}" cy="${cy}" r="${rIn}" fill="#273b4e" />`;
+          svg += `<text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">${s.total}</text>`;
+          svg += `</svg>`;
+
+          card.innerHTML = `<div class="donut-label">${ab}</div>${svg}`;
+          const share = grandAttr ? ((s.total / grandAttr) * 100).toFixed(1) : "0.0";
+          card.addEventListener("click", () => {
+            state.ageBand = state.ageBand === ab ? null : ab;
+            render();
+          });
+          card.addEventListener("mousemove", (e) =>
+            showTip(
+              e,
+              `<strong>${ab}</strong><br/>Total Attrition: ${s.total} (${share}%)<br/>Male: ${s.Male} &bull; Female: ${s.Female}`
+            )
+          );
+          card.addEventListener("mouseleave", hideTip);
+          grid.appendChild(card);
+        });
+      }
+
+      function render() {
+        renderActiveFilters();
+        const filtered = getFilteredRecords();
+        renderKPIs(filtered);
+        renderGenderLollipop(getFilteredRecords("gender"));
+        renderDeptPie(getFilteredRecords("dept"));
+        renderAgeHist(filtered);
+        renderSatisfactionMatrix(filtered);
+        renderEduFieldBars(getFilteredRecords("eduField"));
+        renderAgeDonuts(getFilteredRecords("ageBand"));
+      }
+
+      buildEduMenu();
+      render();
+    })();
   </script>
 </body>
 </html>

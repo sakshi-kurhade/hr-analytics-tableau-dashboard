@@ -2,7 +2,7 @@
 
 An interactive **HR Analytics Dashboard** built in Tableau to monitor workforce headcount, employee attrition, demographic trends, and job satisfaction across departments, roles, and education backgrounds.
 
-**GitHub Pages Preview:** https://sakshi-kurhade.github.io/hr-analytics-tableau-dashboard/
+**Live Interactive Preview (GitHub Pages):** https://sakshi-kurhade.github.io/hr-analytics-tableau-dashboard/
 
 ---
 
@@ -10,7 +10,7 @@ An interactive **HR Analytics Dashboard** built in Tableau to monitor workforce 
 
 https://github.com/sakshi-kurhade/hr-analytics-tableau-dashboard/raw/main/Recording%20tableau%20project.mp4
 
-> **Enable Live Interactive Tableau Embed:** Publish `HR_Data_Tableau_Project.twb` to Tableau Public, then paste your Tableau Public dashboard URL into `TABLEAU_PUBLIC_URL` inside `index.html` to switch the GitHub Pages preview from the walkthrough video to the live interactive Tableau view.
+> The GitHub Pages site renders an interactive web version of all 7 Tableau dashboard views (`KPI`, `Attrition by Gender`, `Department Wise Attrition`, `No. of Employee by Age Group` with live `Bin Size` slider, `Job Satisfaction Rating` highlight table, `Education Field wise Attrition`, and `Attrition Rate by Gender for Different Age Group` multi-donut) with live `Education` filtering and click-to-cross-filter directly from the `HR_Data_Tableau_Project.xlsx` dataset.
 
 ---
 
@@ -30,7 +30,7 @@ https://github.com/sakshi-kurhade/hr-analytics-tableau-dashboard/raw/main/Record
 
 | File | Description |
 | --- | --- |
-| `index.html` | GitHub Pages site with KPI summary, walkthrough player, and Tableau Public embed support |
+| `index.html` | Live interactive GitHub Pages dashboard (all 7 visuals, Education filter, Bin Size slider, cross-filtering, and video walkthrough tab) |
 | `HR_Data_Tableau_Project.twb` | Tableau workbook containing 7 worksheets and the `HR analytics dashboards` dashboard |
 | `HR_Data_Tableau_Project.xlsx` | Source HR dataset (`HR data` sheet: 1,470 employee records, 39 columns) |
 | `Recording tableau project.mp4` | Screen recording walkthrough of the dashboard |
