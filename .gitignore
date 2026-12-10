@@ -1,0 +1,9 @@
+# Local notes (excluded from repository)
+Untitled.md
+about tabelau project.txt
+
+# OS, Office & Tableau temp files
+.DS_Store
+Thumbs.db
+~$*.xlsx
+~*.twbr
