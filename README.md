@@ -2,6 +2,16 @@
 
 An interactive **HR Analytics Dashboard** built in Tableau to monitor workforce headcount, employee attrition, demographic trends, and job satisfaction across departments, roles, and education backgrounds.
 
+**GitHub Pages Preview:** https://sakshi-kurhade.github.io/hr-analytics-tableau-dashboard/
+
+---
+
+## Dashboard Walkthrough
+
+https://github.com/sakshi-kurhade/hr-analytics-tableau-dashboard/raw/main/Recording%20tableau%20project.mp4
+
+> **Enable Live Interactive Tableau Embed:** Publish `HR_Data_Tableau_Project.twb` to Tableau Public, then paste your Tableau Public dashboard URL into `TABLEAU_PUBLIC_URL` inside `index.html` to switch the GitHub Pages preview from the walkthrough video to the live interactive Tableau view.
+
 ---
 
 ## Key Metrics (Overall Dataset)
@@ -20,6 +30,7 @@ An interactive **HR Analytics Dashboard** built in Tableau to monitor workforce 
 
 | File | Description |
 | --- | --- |
+| `index.html` | GitHub Pages site with KPI summary, walkthrough player, and Tableau Public embed support |
 | `HR_Data_Tableau_Project.twb` | Tableau workbook containing 7 worksheets and the `HR analytics dashboards` dashboard |
 | `HR_Data_Tableau_Project.xlsx` | Source HR dataset (`HR data` sheet: 1,470 employee records, 39 columns) |
 | `Recording tableau project.mp4` | Screen recording walkthrough of the dashboard |

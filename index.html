@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HR Analytics Tableau Dashboard</title>
+  <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #263349;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .title-group h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      color: var(--muted);
+      margin-top: 0.35rem;
+      max-width: 700px;
+      font-size: 0.95rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-top: 0.25rem;
+      color: var(--text);
+    }
+
+    .viewer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+
+    .viewer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.85rem 1.1rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .viewer-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .viewer-body {
+      padding: 1rem;
+      background: #0b1120;
+    }
+
+    tableau-viz {
+      width: 100%;
+      min-height: 760px;
+      display: block;
+    }
+
+    video {
+      width: 100%;
+      max-height: 680px;
+      border-radius: 8px;
+      background: #000;
+      display: block;
+    }
+
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .insight-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem;
+    }
+
+    .insight-card h3 {
+      font-size: 0.95rem;
+      margin-bottom: 0.4rem;
+      color: var(--accent);
+    }
+
+    .insight-card p {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>HR Analytics Dashboard</h1>
+        <p>
+          Interactive Tableau workforce analytics examining headcount, employee attrition,
+          demographic distribution, and job satisfaction across 1,470 employee records.
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/sakshi-kurhade/hr-analytics-tableau-dashboard" target="_blank" rel="noopener">
+          View GitHub Repo
+        </a>
+        <a class="btn" href="./HR_Data_Tableau_Project.twb" download>
+          Download Workbook (.twb)
+        </a>
+        <a class="btn" href="./HR_Data_Tableau_Project.xlsx" download>
+          Download Dataset (.xlsx)
+        </a>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Key Workforce Metrics">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Employees</div>
+        <div class="kpi-value">1,470</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Employees</div>
+        <div class="kpi-value">1,233</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Attrition Count</div>
+        <div class="kpi-value">237</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Attrition Rate</div>
+        <div class="kpi-value">16.12%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Average Age</div>
+        <div class="kpi-value">36.92</div>
+      </div>
+    </section>
+
+    <section class="viewer-card">
+      <div class="viewer-header">
+        <h2>Dashboard Preview</h2>
+        <span class="badge" id="mode-badge">Video Walkthrough</span>
+      </div>
+      <div class="viewer-body" id="viewer-container">
+        <video controls playsinline preload="metadata">
+          <source src="./Recording%20tableau%20project.mp4" type="video/mp4" />
+          Your browser does not support HTML5 video.
+          <a href="./Recording%20tableau%20project.mp4">Download the dashboard walkthrough video</a>.
+        </video>
+      </div>
+    </section>
+
+    <section class="insights-grid" aria-label="Key Insights">
+      <div class="insight-card">
+        <h3>Career Stage Attrition</h3>
+        <p>
+          Employees aged <strong>25–34</strong> account for <strong>112</strong> of 237 departures
+          (<strong>47.26%</strong> of total attrition), followed by ages 35–44 (51) and Under 25 (38).
+        </p>
+      </div>
+      <div class="insight-card">
+        <h3>Department Breakdown</h3>
+        <p>
+          <strong>R&amp;D</strong> (133 departures) and <strong>Sales</strong> (92 departures)
+          account for the vast majority of turnover compared to <strong>HR</strong> (12).
+        </p>
+      </div>
+      <div class="insight-card">
+        <h3>Education &amp; Satisfaction</h3>
+        <p>
+          <strong>Life Sciences</strong> (89) and <strong>Medical</strong> (63) represent the largest
+          departure backgrounds, while most roles cluster at Job Satisfaction ratings 3 and 4.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      Built with Tableau &bull; Hosted on GitHub Pages &bull;
+      <a href="https://github.com/sakshi-kurhade/hr-analytics-tableau-dashboard" target="_blank" rel="noopener">
+        sakshi-kurhade/hr-analytics-tableau-dashboard
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * To switch from the video walkthrough to the live interactive Tableau Public dashboard:
+     * 1. Publish HR_Data_Tableau_Project.twb to Tableau Public (with extracted data).
+     * 2. Paste the published Share Link URL below, e.g.:
+     *    "https://public.tableau.com/views/HRAnalyticsDashboard/HRanalyticsdashboards"
+     */
+    const TABLEAU_PUBLIC_URL = "";
+
+    if (TABLEAU_PUBLIC_URL.trim() !== "") {
+      const container = document.getElementById("viewer-container");
+      const badge = document.getElementById("mode-badge");
+      badge.textContent = "Live Interactive Tableau";
+
+      const viz = document.createElement("tableau-viz");
+      viz.setAttribute("id", "tableauViz");
+      viz.setAttribute("src", TABLEAU_PUBLIC_URL.trim());
+      viz.setAttribute("toolbar", "bottom");
+      viz.setAttribute("hide-tabs", "");
+      container.innerHTML = "";
+      container.appendChild(viz);
+    }
+  </script>
+</body>
+</html>
